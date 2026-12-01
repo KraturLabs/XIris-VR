@@ -21,4 +21,4 @@ notices are in `licenses/Windows-SDK-third-party-notices.rtf`.
 
 ## XIris
 
-XIris VR contains XIris (the `xiris` folder) and its renderer. Its notices, with d3d8to9's, Vana Client's and NVIDIA's, are in `xiris/THIRD_PARTY_NOTICES.md`.
+XIris VR contains XIris (the `xiris` folder) and its renderer. Its notices, NVIDIA's among them, are in `xiris/THIRD_PARTY_NOTICES.md`.
