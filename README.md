@@ -1,69 +1,87 @@
 # XIris VR
 
-Final Fantasy XI in a VR headset, with [XIris](https://github.com/KraturLabs/XIris)'s renderer.
+**Play Final Fantasy XI in virtual reality, powered by XIris.**
 
-**Download:** `XIris-VR-<version>.zip` from [Releases](https://github.com/KraturLabs/XIris-VR/releases). It includes the
-matching XIris, so you only need this one. To play flat, leave VR off.
+XIris VR renders FFXI separately for each eye, with head tracking, so you can explore Vana'diel in full stereoscopic 3D rather than on a virtual screen. It runs on [XIris](https://github.com/KraturLabs/XIris), the modern Direct3D 12 graphics engine for FFXI.
 
-## What it does
+It works directly with Ashita and Windower. Start the headset program and launch FFXI as usual, with no custom game client or replacement game launcher.
 
-- The game's world in stereo, with head tracking, through OpenXR.
-- XIris's ray-traced lighting, path tracing and DLSS in the headset.
-- The game's own interface on a panel.
-- Motion controllers as the game's gamepad ([controllers](docs/HUD.md)).
+**[Download XIris VR](https://github.com/KraturLabs/XIris-VR/releases)** (`XIris-VR-<version>.zip`)
+
+The download includes XIris, so it is all you need for both VR and regular monitor play.
+
+## The VR experience
+
+- **Floating interface:** FFXI's existing menus, chat, party list and target information appear on a floating panel. Adjust its distance, size, height and resolution to suit your preference.
+- **In-world nameplates and targeting:** Character names and the target cursor appear in the 3D world rather than on the interface panel. Both can be resized.
+- **Motion controller support:** Use VR controllers as a gamepad for movement, camera control, targeting and menus. Mappings are included for Valve Index, Oculus Touch, HTC Vive and Windows Mixed Reality. A regular gamepad also works. See [controller bindings](docs/HUD.md#controllers).
+- **Comfort options:** Keep the horizon level or have the game's camera follow your head (both optional and off by default). Recenter your view at any time.
+
+### Controls and interface development
+
+**FFXI is fully playable in VR today** using the existing interface and gamepad-style controls. Native VR controls are still in development, and a dedicated VR interface with separate panels is not included in this release.
+
+## Graphics and performance
+
+XIris brings smoother movement at higher frame rates without changing game speed, sharper textures, visibility fixes and full-detail scenery into VR. Original FFXI lighting is the default; enhanced lighting is optional.
+
+- **Optional enhanced lighting:** Ray-traced sun and moon shadows, global illumination, dynamic lamp lighting, ambient occlusion and atmospheric effects are available in VR. Path tracing is also available on compatible hardware.
+- **VR DLSS and DLAA:** DLSS upscales the world for better performance; DLAA smooths edges at full resolution. VR has its own DLSS setting.
+- **Spacewarp:** On by default, Spacewarp uses head tracking and the world's motion to fill in between rendered frames, keeping movement smoother even when the game runs below the headset's refresh rate. Requires VR DLSS or DLAA.
+- **Lens edge optimization:** Reduces ray-traced lighting detail near the lens edges to improve performance.
+- **Adjustable VR render scale:** Balance headset image resolution and performance independently of your monitor.
+
+See the [XIris README](https://github.com/KraturLabs/XIris) for the renderer's full feature list. VR uses Spacewarp rather than desktop Frame Generation.
+
+## In-game settings
+
+Open the **VR tab** of the XIris settings addon with `/xiris vr` in Ashita or `//xiris vr` in Windower. `/xirisvr` is also a shortcut.
+
+All VR options are available here and saved between sessions. Menu resolution changes apply on the next launch if your launch profile supports them.
+
+See [Settings](docs/SETTINGS.md) for details.
 
 ## Requirements
 
-What [XIris](https://github.com/KraturLabs/XIris) needs, an OpenXR headset and runtime with Direct3D 12 support, and a graphics
-card with view instancing and Shader Model 6.1.
+- All [XIris requirements](https://github.com/KraturLabs/XIris#requirements), including Windows 11 and Ashita v4 or Windower 4.
+- A VR headset with an OpenXR runtime that supports Direct3D 12, such as SteamVR.
+- A graphics card with Direct3D 12 view instancing and Shader Model 6.1. XIris checks both at startup, and `xiris.log` says if your card lacks them.
 
-**Tested so far:** SteamVR with Valve Index controllers, on an RTX 5090.
+**Tested so far:** SteamVR with Valve Index controllers, an NVIDIA RTX 5090, Ashita v4 and Windower 4. Other headsets, controllers and graphics cards have not yet been tested.
 
-## Install
+## Installation
 
-1. Close the game.
-2. Copy the files at the top of the download into the folder of the program that starts the game: the one that holds
-   `pol.exe`, or your loader (such as `xiloader.exe`). They are XIris (`d3d8.dll`, `xiris-helper.exe`, the three `nvngx_*.dll`
-   files), the DirectX Shader Compiler that drawing for the headset needs (`dxcompiler.dll`, `dxil.dll`), the headset program
-   (`xiris-vr-host.exe`, `openxr_loader.dll`, `Start-VR.ps1`) and `xiris.ini`, which turns VR on (without it XIris plays flat).
-3. XIris's panel, as XIris's own notes say (`README.md` in the download): the `addons\xiris` folder for Ashita, or
-   `windower\xiris` for Windower.
-4. Start SteamVR (or another OpenXR runtime with Direct3D 12), then `xiris-vr-host.exe`, then the game. The headset program's
-   window shows what it is doing, and it ends by itself when the game closes. `Start-VR.ps1` starts it without a window,
-   its log in `%LOCALAPPDATA%\XIris\vr-logs`.
+**Renderer compatibility:** Like XIris, XIris VR replaces dgVoodoo rather than running alongside it, and is not compatible with other graphics wrappers or renderers that replace FFXI's Direct3D 8 renderer. Back up and remove any existing renderer first.
 
-The VR settings in the game are the VR tab of XIris's panel (`/xiris vr`).
+1. Close FFXI and extract the [release archive](https://github.com/KraturLabs/XIris-VR/releases).
+2. Copy everything at the top of the archive into the folder containing `pol.exe` or your usual game loader, such as
+   `xiloader.exe`:
+   - XIris: `d3d8.dll`, `xiris-helper.exe`, `nvngx_dlss.dll`, `nvngx_dlssd.dll`, `nvngx_dlssg.dll`
+   - The DirectX Shader Compiler, which drawing for the headset needs: `dxcompiler.dll`, `dxil.dll`
+   - The headset program: `xiris-vr-host.exe`, `openxr_loader.dll`, `Start-VR.ps1`
+   - `xiris.ini`, which turns VR on. Without it, XIris plays flat.
+3. Install XIris's settings addon for Ashita or Windower, as described in XIris's README (`README.md` in the archive).
+4. Start SteamVR (or your OpenXR runtime), then `xiris-vr-host.exe`, then the game. The headset program's window shows what it
+   is doing. `Start-VR.ps1` starts it without a window instead, with its log in `%LOCALAPPDATA%\XIris\vr-logs`.
 
-## Building
+**Controllers under Ashita:** Ashita passes the game only the settings your launch profile names. For the controllers to work as a gamepad, enable gamepad support in FFXI and make sure your launch profile includes `padmode000`, `padsin000`, `padexsin000` and `padguid000` under `[ffxi.registry]`.
 
-```powershell
-git clone --recurse-submodules https://github.com/KraturLabs/XIris-VR.git
-cd XIris-VR
-xiris\scripts\Get-Dlss.ps1
-scripts\Build.ps1
-```
+The headset program closes automatically when FFXI closes. To return to regular monitor play, remove `xiris.ini` or launch FFXI without the headset program running.
 
-The tools are the ones XIris needs (`xiris\docs\BUILDING.md`). `scripts\Test.ps1` builds the headset program and runs its offline
-tests.
+## Documentation
 
-| Path | What |
-|---|---|
-| `xiris` | XIris, at the exact version this is built with |
-| `src/vrhost` | The headset program: OpenXR, the panels, the controllers |
-| `src/vr` | What the VR interface's add-on and the headset program share |
-| `addons/vrhud` | The VR interface's add-on (not in the download yet) |
-
-`scripts\Package.ps1 -Version 1.0.0` makes the download in `build\package` from a clean checkout and the last build.
-
-## More
-
-- [The VR interface and controllers](docs/HUD.md)
 - [Settings](docs/SETTINGS.md)
-- [Changes](CHANGELOG.md)
+- [Controllers](docs/HUD.md#controllers)
+- [Building from source](docs/BUILDING.md)
+- [Changelog](CHANGELOG.md)
+- [Report an issue](https://github.com/KraturLabs/XIris-VR/issues)
 
-## Credits
+## License and credits
 
-XIris VR is by KraturLabs, free software under the [GNU GPL, version 3 or later](LICENSE), with the permissions in
-[LICENSING.md](LICENSING.md). **If you use XIris VR in your project, please credit XIris VR by KraturLabs and link here.** The licences of what it is built with are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+XIris VR is developed by KraturLabs and is free and open-source software under the [GNU General Public License, version 3 or later](LICENSE), with the additional permissions described in [LICENSING.md](LICENSING.md).
 
-XIris VR is not affiliated with Square Enix or NVIDIA and contains no game files. Check your server's rules before you use it.
+**If you use XIris VR in your own project, please credit XIris VR by KraturLabs and link back to this repository.**
+
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party licenses and notices, including XIris's.
+
+XIris VR contains no game files and is not affiliated with Square Enix or NVIDIA. Check your server's rules before using it.
