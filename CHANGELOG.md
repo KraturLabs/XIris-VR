@@ -1,5 +1,12 @@
 # Changes
 
+## 1.0.2
+
+- XIris 1.0.2 included: the settings panel's **Reset to Defaults** (every setting back to its start value at once; right-click
+  a setting, Windower: middle-click, for just that one); plain coloured boxes that add-ons draw show their colours instead
+  of black (Windower's Bars); `xiris.log` names a crash's fault and program, long frames, and why a zone's scenery was left
+  to the game, and is capped at 10 MB.
+
 ## 1.0.1
 
 - Spacewarp works without VR DLSS, so on any graphics card: it keeps XIris's step that makes the eyes' depth and motion
