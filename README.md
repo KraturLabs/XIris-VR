@@ -78,7 +78,7 @@ The headset program closes automatically when FFXI closes. To return to regular 
 
 ## License and credits
 
-XIris VR is developed by KraturLabs and is free and open-source software under the [GNU General Public License, version 3 or later](LICENSE), with the additional permissions described in [LICENSING.md](LICENSING.md).
+XIris VR is developed by KraturLabs, together with Claude (Anthropic's AI model) in Claude Code, and is free and open-source software under the [GNU General Public License, version 3 or later](LICENSE), with the additional permissions described in [LICENSING.md](LICENSING.md).
 
 **If you use XIris VR in your own project, please credit XIris VR by KraturLabs and link back to this repository.**
 
