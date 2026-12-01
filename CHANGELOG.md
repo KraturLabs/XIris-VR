@@ -1,9 +1,11 @@
 # Changes
 
-## Unreleased
+## 1.0.1
 
 - Spacewarp works without VR DLSS, so on any graphics card: it keeps XIris's step that makes the eyes' depth and motion
   on by itself.
+- XIris 1.0.1 included: on a graphics card that can't run DLSS, no DLSS mode is used (an upscaling mode drew the picture
+  smaller and only stretched it back).
 
 ## 1.0.0
 
