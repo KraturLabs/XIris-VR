@@ -27,7 +27,7 @@ XIris brings smoother movement at higher frame rates without changing game speed
 
 - **Optional enhanced lighting:** Ray-traced sun and moon shadows, global illumination, dynamic lamp lighting, ambient occlusion and atmospheric effects are available in VR. Path tracing is also available on compatible hardware.
 - **VR DLSS and DLAA:** DLSS upscales the world for better performance; DLAA smooths edges at full resolution. VR has its own DLSS setting.
-- **Spacewarp:** On by default, Spacewarp uses head tracking and the world's motion to fill in between rendered frames, keeping movement smoother even when the game runs below the headset's refresh rate. Requires VR DLSS or DLAA.
+- **Spacewarp:** On by default, Spacewarp uses head tracking and the world's motion to fill in between rendered frames, keeping movement smoother even when the game runs below the headset's refresh rate. It works on any graphics card, with or without DLSS.
 - **Lens edge optimization:** Reduces ray-traced lighting detail near the lens edges to improve performance.
 - **Adjustable VR render scale:** Balance headset image resolution and performance independently of your monitor.
 
