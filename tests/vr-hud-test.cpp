@@ -177,6 +177,13 @@ static void game_names() {
             (a.find("# Trackpad") != std::string::npos) == (profiles[i].pad != nullptr), (std::string(profiles[i].label) + ": what it has").c_str());
     }
     check(about(profiles[2]).find("- X and Y (left), A and B (right)\n- Menu (left)\n") != std::string::npos, "Touch's buttons");
+    // The hint card names the control that opens the Controls panel, as the mapping has it.
+    int hand = 0;
+    Controls none; check(none.opener(hand).empty() && hand == -1, "no controller, no hint");
+    Controls touch; touch.use(2, nullptr);
+    check(touch.opener(hand) == "Left stick click" && hand == 0, "Touch: the left stick click");
+    Controls moved; moved.use(1, "right menu show-hide\n");
+    check(moved.opener(hand) == "Right menu" && hand == 1, "moved: the hint follows it");
 }
 int main() {
     bindings();
@@ -193,10 +200,12 @@ int main() {
     l.panels[AlliancePanel].shown = l.panels[ControlsPanel].shown = false;
     Hand none[2];
     float d, u, v;
-    for (int i = 0; i < panel_count; ++i) if (i != AlliancePanel && i != ControlsPanel) {
+    for (int i = 0; i < panel_count; ++i) if (i != AlliancePanel && i != ControlsPanel && i != HintPanel) {
         Hand h[2] = {pointing_at({-.2f, -.4f, -.1f}, l.panels[i].place.at), {}};
         check(l.hit(h[0].aim, h, d, u, v) == i && std::fabs(u - .5f) < .01f && std::fabs(v - .5f) < .01f, "pointing at a panel's middle meets it");
     }
+    Hand at_hint[2] = {pointing_at({0, -.3f, 0}, l.panels[HintPanel].place.at), {}};
+    check(l.hit(at_hint[0].aim, at_hint, d, u, v) != HintPanel, "the hint card cannot be pointed at");
     Hand away[2] = {pointing_at({}, {0, 0, 5}), {}};
     check(l.hit(away[0].aim, away, d, u, v) < 0, "pointing behind meets none");
     check(!l.visible(l.panels[AlliancePanel], none), "a panel with nothing to show is not there");

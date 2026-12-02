@@ -20,7 +20,7 @@ namespace {
 // shortcut: a panel made much smaller keeps this picture and can shimmer; draw it again at its new size if that shows.
 constexpr float unit_pixels = 1.6f;
 struct Size { float w, h; };
-constexpr Size sizes[panel_count] = {{640, 168}, {620, 560}, {560, 232}, {640, 420}, {620, 300}, {controls_width, controls_height}};
+constexpr Size sizes[panel_count] = {{640, 168}, {620, 560}, {560, 232}, {640, 420}, {620, 300}, {controls_width, controls_height}, {600, 150}};
 constexpr float row_height = 88, pad = 16, side = 20;
 struct Colour { float r, g, b, a; };
 constexpr Colour rgb(uint32_t v, float a = 1) { return {((v >> 16) & 255) / 255.f, ((v >> 8) & 255) / 255.f, (v & 255) / 255.f, a}; }
@@ -264,6 +264,7 @@ void Hud::controls(const Controls::View *view) {
     controls_open_ = view != nullptr;
     if (view) controls_ = *view;
 }
+void Hud::hint(const std::string &opener) { std::lock_guard<std::mutex> lock(mutex_); hint_ = opener; }
 bool Hud::picture(int panel, unsigned &serial, std::vector<uint32_t> &pixels) {
     std::lock_guard<std::mutex> lock(mutex_);
     if (shown_[panel].serial == serial) return false;
@@ -307,8 +308,11 @@ void Hud::run() {
                 }
                 chat_seen = state->chat_last;
             }
-            int lit, tab; bool held, controls_open; float scroll; Controls::View controls;
-            { std::lock_guard<std::mutex> lock(mutex_); lit = lit_; tab = tab_; held = held_; scroll = scroll_; controls_open = controls_open_; controls = controls_; }
+            int lit, tab; bool held, controls_open; float scroll; Controls::View controls; std::string hint;
+            {
+                std::lock_guard<std::mutex> lock(mutex_);
+                lit = lit_; tab = tab_; held = held_; scroll = scroll_; controls_open = controls_open_; controls = controls_; hint = hint_;
+            }
             const std::wstring icons = wide(state->icons);
             for (auto *person = state->party; person != state->party + h::party_rows; ++person) person->distance = std::round(person->distance * 10) / 10;
             for (auto *person : {&state->target, &state->subtarget}) person->distance = std::round(person->distance * 10) / 10;
@@ -316,7 +320,7 @@ void Hud::run() {
             for (unsigned i = 0; i < 6; ++i) members += state->party[i].flags & h::Present;
             for (unsigned i = 6; i < h::party_rows; ++i) allies += state->party[i].flags & h::Present;
             const bool target = state->target.flags & h::Present, sub = state->subtarget.flags & h::Present, casting = state->cast >= 0;
-            const bool there[panel_count] = {live, live && members > 1, live && (target || sub), live, live && allies > 0, controls_open};
+            const bool there[panel_count] = {live, live && members > 1, live && (target || sub), live, live && allies > 0, controls_open, !hint.empty()};
             for (int i = 0; i < panel_count; ++i) {
                 const Size size = sizes[i];
                 std::string key;
@@ -336,6 +340,7 @@ void Hud::run() {
                         for (const auto &row : controls.rows) key += row + '\n';
                         for (const auto &game : controls.games) key += game + '\n';
                         add(&controls.listening, 4); break;
+                    case HintPanel: key += hint; break;
                     }
                 }
                 if (key == keys[i]) continue;
@@ -343,7 +348,7 @@ void Hud::run() {
                 if (key.empty()) { std::lock_guard<std::mutex> lock(mutex_); shown_[i].shown = false; continue; }
                 const bool is_lit = lit == i, is_held = is_lit && held;
                 p.begin(i);
-                p.card(size.w, height, is_lit, is_held, i == ChatPanel ? rgb(0x101720, .74f) : i == ControlsPanel ? rgb(0x101720, .9f) : card_colour);
+                if (i != HintPanel) p.card(size.w, height, is_lit, is_held, i == ChatPanel ? rgb(0x101720, .74f) : i == ControlsPanel ? rgb(0x101720, .9f) : card_colour);
                 const float w = size.w - side * 2;
                 switch (i) {
                 case SelfPanel:
@@ -390,6 +395,24 @@ void Hud::run() {
                     }
                     p.target()->PopAxisAlignedClip();
                     if (scroll >= 1) p.text(L"\x25BC newer below", size.w - side, tab_top + 3, 18, selected_colour, true, 0, false, L"Segoe UI", DWRITE_FONT_WEIGHT_SEMI_BOLD);
+                    break;
+                }
+                case HintPanel: {   // a card with a glow round it (in the room left for it)
+                    const float m = 12;
+                    const D2D1_ROUNDED_RECT r{{m, m, size.w - m, height - m}, 16, 16};
+                    for (const auto &[stroke, alpha] : {std::pair{22.f, .14f}, std::pair{15.f, .28f}, std::pair{8.f, .55f}})
+                        p.target()->DrawRoundedRectangle(r, p.brush(rgb(0xffb833, alpha)), stroke);
+                    p.target()->FillRoundedRectangle(r, p.brush(rgb(0x101720, .92f)));
+                    p.target()->DrawRoundedRectangle(r, p.brush(selected_colour), 2.5f);
+                    const auto line = [&](const std::string &s, float x, float y, float size, Colour c, DWRITE_FONT_WEIGHT weight) {
+                        return p.text(std::wstring(s.begin(), s.end()), x, y, size, c, false, 0, false, L"Segoe UI", weight);   // (ours: ASCII)
+                    };
+                    line("Change your controls", 34, 24, 22, selected_colour, DWRITE_FONT_WEIGHT_SEMI_BOLD);
+                    float x = 34;
+                    x += line("Hold", x, 62, 18, text_colour, DWRITE_FONT_WEIGHT_NORMAL) + 5;
+                    x += line(hint, x, 62, 18, selected_colour, DWRITE_FONT_WEIGHT_SEMI_BOLD) + 5;
+                    line("to open the Controls panel.", x, 62, 18, text_colour, DWRITE_FONT_WEIGHT_NORMAL);
+                    line("Tap it to show or hide the panels.", 34, 96, 16, rgb(0xaab4c2), DWRITE_FONT_WEIGHT_NORMAL);
                     break;
                 }
                 case ControlsPanel: {   // (its places: controls.hpp, where the clicks are taken apart)

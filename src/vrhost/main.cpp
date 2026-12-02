@@ -164,6 +164,7 @@ int wmain(int argc, wchar_t **argv) {
             for (int i = 0; i < vrhost::profile_count; ++i) if (options.controls == std::wstring(vrhost::profiles[i].file, vrhost::profiles[i].file + std::strlen(vrhost::profiles[i].file))) controls.use(i, nullptr);
             controls.show(true); controls.click(30, vrhost::controls_top + 10);   // (and asking for A)
             const auto view = controls.view(); hud.controls(&view);
+            int hand = -1; hud.hint(controls.opener(hand));
         }
         // The game that fed the presenter: once its process has ended, the presenter ends too. Only that: a zone loading, the
         // login screen, a minimized window or the view switched off stop the frames for long while the game is still there.

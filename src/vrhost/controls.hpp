@@ -309,6 +309,13 @@ public:
         }
         return v;
     }
+    // The control that opens this panel (the first, without Shift) and its hand; none: empty, -1.
+    std::string opener(int &hand) const {
+        hand = -1;
+        if (profile_ >= 0) for (int h = 0; h < 2; ++h) for (int c = 0; c < control_count; ++c)
+            if (map_[0][h][c] == ShowHide && has(profiles[profile_], h, c)) { hand = h; return label(0, h, c); }
+        return {};
+    }
     std::string label(int shift, int hand, int c) const {
         std::string name = c == Lower ? profiles[profile_].lower_label[hand] : c == Upper ? profiles[profile_].upper_label[hand] : control_names[c];
         std::replace(name.begin(), name.end(), '-', ' ');

@@ -30,7 +30,10 @@ game's gamepad settings.
 
 ### The Controls panel
 
-Which control of your controller is which gamepad button is yours to set, in the headset:
+Which control of your controller is which gamepad button is yours to set, in the headset. Until you have opened the
+Controls panel once with a kind of controller, a glowing card above that hand says which control opens it (a tap of that
+control hides the card with the panels).
+
 
 1. **Hold** the control for *Show or hide panels* (at first the left stick pressed in) until the Controls panel opens in
    front of you. It names the controller it sees and lists each game action (*Confirm*, *Cancel*, *Main menu*...) with
@@ -50,7 +53,8 @@ without them. Under Ashita a launch profile can give the game other settings, wh
 gamepad button beside each name is the one that counts.
 
 Each kind of controller keeps its own: `%APPDATA%\XIris\vr-controls-index.txt` (`-touch`, `-vive`, `-wmr`, `-simple`).
-Delete the file for the controls below. *Show or hide panels* always keeps a control, since it opens the panel; *Recenter*
+Delete the file for the controls below; `vr-controls-seen.txt` lists the kinds the Controls panel was opened with (delete
+it to see the card again). *Show or hide panels* always keeps a control, since it opens the panel; *Recenter*
 can have one too. If you changed XIris VR's controller bindings in SteamVR before, set them back to SteamVR's default for
 it: SteamVR now only passes each control on.
 

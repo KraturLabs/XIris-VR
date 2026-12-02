@@ -14,6 +14,8 @@
     walks or turns the camera.
   - Touch controllers: the D-pad is Shift + the right stick, Start and Back are Shift + A and B (they were stick clicks
     with the stick pushed aside, which also moved you).
+  - Until the Controls panel has been opened once with a kind of controller, a glowing card above the hand says which
+    control opens it.
   - A real gamepad is not affected: the controllers' presses are added to its own, and the game's gamepad settings are
     only read.
 - SteamVR now sees each physical control (trigger, grip, A or X, stick, trackpad...) instead of gamepad meanings: bindings

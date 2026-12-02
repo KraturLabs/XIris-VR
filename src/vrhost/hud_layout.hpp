@@ -54,7 +54,9 @@ inline Place around(float azimuth, float elevation, float distance) {
     return {facing(at, {}), at};
 }
 
-enum PanelId { SelfPanel, PartyPanel, TargetPanel, ChatPanel, AlliancePanel, ControlsPanel, panel_count };   // (Controls: the headset program's own)
+// (Controls and Hint: the headset program's own. Hint: a card above the hand whose control opens the Controls panel, put
+// there each frame; it cannot be pointed at, taken or saved.)
+enum PanelId { SelfPanel, PartyPanel, TargetPanel, ChatPanel, AlliancePanel, ControlsPanel, HintPanel, panel_count };
 enum Anchor { Room, LeftHand, RightHand };
 struct Panel {
     const char *name;
@@ -72,7 +74,7 @@ class Layout {
 public:
     Panel panels[panel_count] = {
         {"self", 0, -27, 1.5f, 22}, {"party", 29, -9, 1.5f, 23}, {"target", 0, 21, 2.2f, 19},
-        {"chat", -28, -14, 1.5f, 25}, {"alliance", 50, -9, 1.6f, 21}, {"controls", 0, -4, 1.3f, 58}};
+        {"chat", -28, -14, 1.5f, 25}, {"alliance", 50, -9, 1.6f, 21}, {"controls", 0, -4, 1.3f, 58}, {"hint", 0, -20, .5f, 21.5f}};
     Layout() { reset(); }
     void reset() {
         for (auto &p : panels) {
@@ -102,7 +104,7 @@ public:
         int found = -1;
         for (int i = 0; i < panel_count; ++i) {
             const auto &p = panels[i];
-            if (!visible(p, hands)) continue;
+            if (i == HintPanel || !visible(p, hands)) continue;
             const Place to = back(filled(p, hands)) * ray;   // the ray in the panel's frame
             const Vec d = rotate(to.turn, {0, 0, -1});
             if (std::fabs(d.z) < 1e-4f) continue;
@@ -150,7 +152,7 @@ public:
     bool save(const wchar_t *path) const {
         FILE *f = nullptr;
         if (_wfopen_s(&f, path, L"w") || !f) return false;
-        for (const auto &p : panels)
+        for (const auto &p : panels) if (&p != &panels[HintPanel])
             fprintf(f, "%s %d %.5f %.5f %.5f %.6f %.6f %.6f %.6f %.5f\n", p.name, int(p.anchor), p.place.at.x, p.place.at.y, p.place.at.z,
                 p.place.turn.x, p.place.turn.y, p.place.turn.z, p.place.turn.w, p.width);
         return fclose(f) == 0;

@@ -204,6 +204,16 @@ static std::wstring controls_file(const std::wstring &folder, int profile) {
     const char *kind = profiles[profile].file;
     return folder + L"\\vr-controls-" + std::wstring(kind, kind + std::strlen(kind)) + L".txt";
 }
+// The kinds of controller the Controls panel was opened with, a line each: the hint card is not shown for them again.
+static std::wstring seen_file(const std::wstring &folder) { return folder + L"\\vr-controls-seen.txt"; }
+static bool seen(const std::wstring &folder, const char *kind) {
+    FILE *f = nullptr;
+    if (folder.empty() || _wfopen_s(&f, seen_file(folder).c_str(), L"r") || !f) return false;
+    char line[64]; bool found = false;
+    while (!found && std::fgets(line, sizeof line, f)) { line[std::strcspn(line, "\r\n")] = 0; found = !std::strcmp(line, kind); }
+    std::fclose(f);
+    return found;
+}
 void Xr::use_controls(int profile) {
     std::string text;
     FILE *f = nullptr;
@@ -214,6 +224,7 @@ void Xr::use_controls(int profile) {
         std::fclose(f);
     }
     controls_.use(profile, own ? text.c_str() : nullptr);
+    hint_seen_ = seen(controls_folder, profiles[profile].file);
     std::printf("controls: %s, %s\n", profiles[profile].label, own ? "the player's own (vr-controls file)" : "as they start");
 }
 void Xr::make_input() {
@@ -320,6 +331,20 @@ vr::Pad Xr::input(Hud &hud, Layout &layout, const vr::HostState &host) {
         Vec ahead = rotate({e.x, e.y, e.z, e.w}, {0, 0, -1}); ahead.y = 0; ahead = unit(ahead);
         auto &panel = layout.panels[ControlsPanel];
         panel.anchor = Room; panel.place.at = head_ + ahead * 1.3f + Vec{0, -.12f, 0}; panel.place.turn = facing(panel.place.at, head_);
+    }
+    if (controls_.open() && !hint_seen_) {
+        hint_seen_ = true;
+        FILE *f = nullptr;
+        if (!controls_folder.empty() && !_wfopen_s(&f, seen_file(controls_folder).c_str(), L"a") && f) { std::fprintf(f, "%s\n", profiles[controls_.profile()].file); std::fclose(f); }
+    }
+    // The hint card, until then: above the hand whose control opens the panel, facing you (it rides on that hand).
+    int hint_hand = -1;
+    const std::string opener = controls_.opener(hint_hand), hint = !hint_seen_ && !controls_.open() ? opener : std::string();
+    if (hint != hint_) { hint_ = hint; hud.hint(hint); }
+    if (hint_hand >= 0 && hands_[hint_hand].valid) {
+        const Vec at = hands_[hint_hand].grip.at + Vec{0, .14f, 0};
+        auto &panel = layout.panels[HintPanel];
+        panel.anchor = Anchor(hint_hand + 1); panel.place = back(hands_[hint_hand].grip) * Place{facing(at, head_), at};
     }
     int lit = -1; bool held = false;
     for (unsigned side = 0; side < 2; ++side) {

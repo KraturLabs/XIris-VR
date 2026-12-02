@@ -72,7 +72,8 @@ private:
     Controls controls_;
     unsigned controls_shown_ = 0;
     float find_after_ = 1;
-    bool pad_down_[2]{}, recenter_ = false;
+    bool pad_down_[2]{}, recenter_ = false, hint_seen_ = true;   // seen: the Controls panel was opened with this kind of controller
+    std::string hint_;
     int carried_[2] = {-1, -1};
     float still_[2]{};
     Vec was_[2], head_;

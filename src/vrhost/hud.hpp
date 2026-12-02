@@ -29,6 +29,7 @@ public:
     void scroll(float lines);
     void point(int panel, bool held);   // the panel a controller points at or holds (-1: none): its frame lights up
     void controls(const Controls::View *);   // the Controls panel as it is now; null: closed
+    void hint(const std::string &opener);     // the hint card: the control that opens the Controls panel; empty: no card
     void toggle() { hidden_ = !hidden_; }
     bool take_reset() { return reset_.exchange(false); }
     bool room_level() const { return room_level_; }
@@ -45,6 +46,7 @@ private:
     bool held_ = false, controls_open_ = false;
     float scroll_ = 0;
     Controls::View controls_;
+    std::string hint_;
     HANDLE mapping_ = nullptr;
     std::atomic<vr::hud::Shared *> shared_{nullptr};
     std::deque<Line> lines_;
