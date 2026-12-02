@@ -14,7 +14,7 @@ The download includes XIris, so it is all you need for both VR and regular monit
 
 - **Floating interface:** FFXI's existing menus, chat, party list and target information appear on a floating panel. Adjust its distance, size, height and resolution to suit your preference.
 - **In-world nameplates and targeting:** Character names and the target cursor appear in the 3D world rather than on the interface panel. Both can be resized.
-- **Motion controller support:** Use VR controllers as a gamepad for movement, camera control, targeting and menus. Mappings are included for Valve Index, Oculus Touch, HTC Vive and Windows Mixed Reality. A regular gamepad also works. See [controller bindings](docs/HUD.md#controllers).
+- **Motion controller support:** Use VR controllers as a gamepad for movement, camera control, targeting and menus. Mappings are included for Valve Index, Oculus Touch, HTC Vive and Windows Mixed Reality, and each can be changed in the headset on the Controls panel, with a Shift button for a second set. A regular gamepad also works. See [controller bindings](docs/HUD.md#controllers).
 - **Comfort options:** Keep the horizon level or have the game's camera follow your head (both optional and off by default). Recenter your view at any time.
 
 ### Controls and interface development

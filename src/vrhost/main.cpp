@@ -44,7 +44,7 @@ struct Options {
     float ui_distance = 1.5f, ui_angle = 70, ui_down = 10;
     bool ui = true;
     double duration = 0;
-    std::wstring capture, capture_flag, control, hud_layout, hud_dump, pad;
+    std::wstring capture, capture_flag, control, hud_layout, hud_dump, pad, controls;
     bool hud = true, hud_alone = false;
 };
 Options parse(int argc, wchar_t **argv) {
@@ -72,13 +72,14 @@ Options parse(int argc, wchar_t **argv) {
         else if (arg == L"--hud-layout") result.hud_layout = value();
         else if (arg == L"--hud-dump") result.hud_dump = value();
         else if (arg == L"--pad") result.pad = value();
+        else if (arg == L"--controls") result.controls = value();
         else if (arg == L"--yaw") result.yaw = std::stof(value());
         else if (arg == L"--translate-x") result.x = std::stof(value());
         else if (arg == L"--capture") result.capture = value();
         else if (arg == L"--capture-frames") result.capture_frames = std::stoul(value());
         else if (arg == L"--capture-flag") result.capture_flag = value();
         else if (arg == L"--control") result.control = value();
-        else throw std::runtime_error("Unknown option; use --fake, --asymmetric, --debug, --no-warp, --sway, --width, --height, --frames, --duration, --scale, --units-per-metre, --yaw, --translate-x, --capture, --capture-frames, --capture-flag, --control, --ui-distance, --ui-angle, --ui-down, --no-ui, --no-hud, --hud-alone, --hud-layout, --hud-dump, --pad");
+        else throw std::runtime_error("Unknown option; use --fake, --asymmetric, --debug, --no-warp, --sway, --width, --height, --frames, --duration, --scale, --units-per-metre, --yaw, --translate-x, --capture, --capture-frames, --capture-flag, --control, --ui-distance, --ui-angle, --ui-down, --no-ui, --no-hud, --hud-alone, --hud-layout, --hud-dump, --pad, --controls");
     }
     if (result.capture_frames > 3600 || ((result.capture_frames || !result.capture_flag.empty()) && result.capture.empty()) ||
         !result.width || !result.height || result.width > 16384 || result.height > 16384 ||
@@ -151,15 +152,19 @@ int wmain(int argc, wchar_t **argv) {
         mapping.open(true);
         auto &header = *mapping.header;
         InterlockedExchange(&header.consumer_generation, 0);
-        if (options.hud_layout.empty()) {
-            wchar_t folder[MAX_PATH]{};
-            if (GetEnvironmentVariableW(L"APPDATA", folder, MAX_PATH)) {
-                options.hud_layout = std::wstring(folder) + L"\\XIris"; CreateDirectoryW(options.hud_layout.c_str(), nullptr);
-                options.hud_layout += L"\\vr-hud.txt";
-            }
+        std::wstring settings;   // %APPDATA%\XIris: the panels' places, the controllers' mappings
+        if (wchar_t folder[MAX_PATH]{}; GetEnvironmentVariableW(L"APPDATA", folder, MAX_PATH)) {
+            settings = std::wstring(folder) + L"\\XIris"; CreateDirectoryW(settings.c_str(), nullptr);
         }
+        if (options.hud_layout.empty() && !settings.empty()) options.hud_layout = settings + L"\\vr-hud.txt";
         vrhost::Layout layout; layout.load(options.hud_layout.c_str());
         vrhost::Hud hud; if (options.hud) hud.start();
+        if (!options.controls.empty()) {   // (a check without a headset: the Controls panel open, for --hud-dump)
+            vrhost::Controls controls;
+            for (int i = 0; i < vrhost::profile_count; ++i) if (options.controls == std::wstring(vrhost::profiles[i].file, vrhost::profiles[i].file + std::strlen(vrhost::profiles[i].file))) controls.use(i, nullptr);
+            controls.show(true); controls.click(30, vrhost::controls_top + 10);   // (and asking for A)
+            const auto view = controls.view(); hud.controls(&view);
+        }
         // The game that fed the presenter: once its process has ended, the presenter ends too. Only that: a zone loading, the
         // login screen, a minimized window or the view switched off stop the frames for long while the game is still there.
         std::unique_ptr<void, decltype(&CloseHandle)> game(nullptr, CloseHandle);
@@ -168,7 +173,7 @@ int wmain(int argc, wchar_t **argv) {
         std::unique_ptr<vrhost::Xr> xr;
         vrhost::Gpu gpu;
         if (!options.fake) {
-            xr = std::make_unique<vrhost::Xr>(); xr->initialize(options.scale);
+            xr = std::make_unique<vrhost::Xr>(); xr->initialize(options.scale); xr->controls_folder = settings;
             xr->ui_distance = options.ui_distance; xr->ui_width_degrees = options.ui_angle; xr->ui_down_degrees = options.ui_down; xr->show_ui = options.ui;
         }
         gpu.initialize(xr ? &xr->adapter : nullptr, xr ? xr->minimum : D3D_FEATURE_LEVEL_11_0, options.debug);
@@ -287,6 +292,7 @@ int wmain(int argc, wchar_t **argv) {
                     if (hud.take_reset()) { layout.reset(); layout.changed = true; }
                     if (gpu.have_frame()) { const auto &up = gpu.frame().world_up; layout.stand(hud.room_level() ? vrhost::Vec{0, 1, 0} : vrhost::Vec{up[0], up[1], up[2]}); }
                     host.pad = xr && running && pose_valid ? xr->input(hud, layout, host) : !xr && !options.pad.empty() ? pad_file(options.pad) : vr::Pad{};
+                    if (xr && xr->take_recenter()) recenter_pending = true;
                     if (layout.changed) { layout.changed = false; layout.save(options.hud_layout.c_str()); }
                     if (!options.hud_dump.empty() && DeleteFileW((options.hud_dump + L"-now").c_str())) dump_hud(options.hud_dump, hud, layout);
                 }

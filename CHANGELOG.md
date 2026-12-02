@@ -1,5 +1,15 @@
 # Changes
 
+## Next
+
+- **Controls panel:** set which control of your controller is which gamepad button, stick, *Show or hide panels* or
+  *Recenter*, in the headset. Hold *Show or hide panels* (at first the left stick pressed in) to open it. It shows only the
+  controls the controller you hold has, splits a stick or trackpad click into its middle and four edges, and has a
+  **Shift** button for a second set. Kept per kind of controller in `%APPDATA%\XIris\vr-controls-<kind>.txt`; the controls
+  it starts with are as before ([docs](docs/HUD.md#controllers)).
+- SteamVR now sees each physical control (trigger, grip, A or X, stick, trackpad...) instead of gamepad meanings: bindings
+  changed for XIris VR in SteamVR before should be set back to its default.
+
 ## 1.0.6
 
 - XIris 1.0.6 included:

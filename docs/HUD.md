@@ -16,15 +16,37 @@ desktop window always shows the game's own interface.
 - **Stick up or down** while holding: farther or nearer. **Left or right:** smaller or larger. Let go: it stays.
 - **Let go of it at your other hand** (within 20 cm) and it rides on that hand.
 - **A short trigger press** is a click, which opens a chat tab. The right stick over the chat scrolls it.
-- **Left stick pressed in** (menu button on a Vive wand) hides or shows all panels.
+- **Left stick pressed in** (menu button on a Vive wand) hides or shows all panels; **held** for a moment, it opens the
+  [Controls panel](#controls).
 - `/vrhud level` chooses whether panels stand straight in the game's world or level with your room.
 
 Places and sizes are remembered in `%APPDATA%\XIris\vr-hud.txt`.
 
 ## Controllers
 
-The controllers are the game's gamepad. What a button does is the game's own gamepad setting, so the gamepad must be on there. A
-real gamepad keeps working.
+The controllers are the game's gamepad. What a gamepad button does is the game's own gamepad setting, so the gamepad must be on
+there. A real gamepad keeps working.
+
+### The Controls panel
+
+Which control of your controller is which gamepad button is yours to set, in the headset:
+
+1. **Hold** the control for *Show or hide panels* (at first the left stick pressed in) until the Controls panel opens in
+   front of you. It names the controller it sees and lists what each gamepad button, stick and headset action is on.
+2. **Point** at a row and pull the trigger. Then press the button, push the stick or click the stick or trackpad you want
+   for it. A stick or trackpad clicked near an edge is its own control (*Left trackpad click up*), apart from one clicked in
+   the middle.
+3. **Shift:** give *Shift* a control first. Then hold it while you answer a row, and that control does this only while
+   Shift is held (*Shift + Right stick up* for the D-pad, say). Without Shift it keeps doing what it did.
+4. **×** clears a row, **Defaults** puts back the controls below, **Done** (or holding *Show or hide panels* again)
+   closes it.
+
+Each kind of controller keeps its own: `%APPDATA%\XIris\vr-controls-index.txt` (`-touch`, `-vive`, `-wmr`, `-simple`).
+Delete the file for the controls below. *Show or hide panels* always keeps a control, since it opens the panel; *Recenter*
+can have one too. If you changed XIris VR's controller bindings in SteamVR before, set them back to SteamVR's default for
+it: SteamVR now only passes each control on.
+
+### The controls it starts with
 
 | Gamepad | Valve Index | Oculus Touch | HTC Vive | Windows Mixed Reality |
 |---|---|---|---|---|
@@ -39,7 +61,7 @@ real gamepad keeps working.
 
 A stick or trackpad clicked for the D-pad, Start or Back does not walk or turn the camera meanwhile. A simple controller (the
 OpenXR fallback) has the trigger, and its menu button as on a Vive. A press that starts on a panel is the panel's, and one that
-starts beside them is the game's. SteamVR's controller settings can change these bindings.
+starts beside them is the game's.
 
 Ashita hands the game only the settings a launch profile names. For the gamepad, a profile needs `padmode000`, `padsin000`,
 `padexsin000` and `padguid000` with real values under `[ffxi.registry]`.

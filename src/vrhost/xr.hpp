@@ -5,6 +5,8 @@
 #define XR_USE_GRAPHICS_API_D3D12
 #include <openxr/openxr.h>
 #include <openxr/openxr_platform.h>
+#include <string>
+#include <utility>
 #include <vector>
 
 namespace xi12::vrhost {
@@ -20,8 +22,11 @@ public:
     void begin();
     bool locate(vr::HostState &);
     bool recenter();
-    // The controllers move the panels (and work the chat panel); what they do elsewhere is the game's gamepad.
+    // The controllers move the panels (and work the chat and Controls panels); elsewhere they are the game's gamepad, as
+    // their mapping says (controls.hpp; `controls_folder`/vr-controls-<kind>.txt).
     vr::Pad input(Hud &, Layout &, const vr::HostState &);
+    bool take_recenter() { return std::exchange(recenter_, false); }   // a control asked to recenter
+    std::wstring controls_folder;
     // `visible`: there is a game picture. `alone`: the HUD shows without one too (a check of the headset path).
     // `eyes` (an array of two) is shown from `poses`: the frame's own, or the ones spacewarp moved it to.
     void end(Gpu &, bool visible, ID3D12Resource *eyes, const vr::Eye (&poses)[2], Hud *, const Layout &, bool alone);
@@ -55,12 +60,19 @@ private:
     std::vector<XrSwapchain> filled_;
     uint32_t layer_limit_ = 16;
     XrActionSet actions_ = XR_NULL_HANDLE;
-    XrAction aim_ = XR_NULL_HANDLE, grip_ = XR_NULL_HANDLE, grab_ = XR_NULL_HANDLE, click_ = XR_NULL_HANDLE, stick_ = XR_NULL_HANDLE,
-        lower_ = XR_NULL_HANDLE, upper_ = XR_NULL_HANDLE, stick_press_ = XR_NULL_HANDLE, touchpad_ = XR_NULL_HANDLE, touchpad_press_ = XR_NULL_HANDLE;
+    void find_controllers(bool say);
+    void use_controls(int profile);
+    // One action a physical control (each hand's own): its meaning is the mapping's.
+    XrAction aim_ = XR_NULL_HANDLE, grip_ = XR_NULL_HANDLE, trigger_ = XR_NULL_HANDLE, squeeze_ = XR_NULL_HANDLE, lower_ = XR_NULL_HANDLE,
+        upper_ = XR_NULL_HANDLE, menu_ = XR_NULL_HANDLE, stick_ = XR_NULL_HANDLE, stick_click_ = XR_NULL_HANDLE, pad_ = XR_NULL_HANDLE,
+        pad_click_ = XR_NULL_HANDLE;
     XrPath sides_[2]{};
     XrSpace aim_space_[2]{}, grip_space_[2]{};
     Hand hands_[2];
-    bool toggled_ = false, touchpad_down_[2]{};
+    Controls controls_;
+    unsigned controls_shown_ = 0;
+    float find_after_ = 1;
+    bool pad_down_[2]{}, recenter_ = false;
     int carried_[2] = {-1, -1};
     float still_[2]{};
     Vec was_[2], head_;

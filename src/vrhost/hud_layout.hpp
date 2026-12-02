@@ -54,7 +54,7 @@ inline Place around(float azimuth, float elevation, float distance) {
     return {facing(at, {}), at};
 }
 
-enum PanelId { SelfPanel, PartyPanel, TargetPanel, ChatPanel, AlliancePanel, panel_count };
+enum PanelId { SelfPanel, PartyPanel, TargetPanel, ChatPanel, AlliancePanel, ControlsPanel, panel_count };   // (Controls: the headset program's own)
 enum Anchor { Room, LeftHand, RightHand };
 struct Panel {
     const char *name;
@@ -72,7 +72,7 @@ class Layout {
 public:
     Panel panels[panel_count] = {
         {"self", 0, -27, 1.5f, 22}, {"party", 29, -9, 1.5f, 23}, {"target", 0, 21, 2.2f, 19},
-        {"chat", -28, -14, 1.5f, 25}, {"alliance", 50, -9, 1.6f, 21}};
+        {"chat", -28, -14, 1.5f, 25}, {"alliance", 50, -9, 1.6f, 21}, {"controls", 0, -4, 1.3f, 48}};
     Layout() { reset(); }
     void reset() {
         for (auto &p : panels) {
@@ -221,21 +221,4 @@ private:
     bool moved_[2]{};
     Pointing press_[2];
 };
-
-// The controllers' suggested bindings, an OpenXR interaction profile a row: inputs under /user/hand/<side>/input/, a pair
-// left and right. `touchpad` pressed is the D-pad on the left hand, Start (upper half) or Back (lower half) on the right.
-// Vive, Touch and WMR have no pad of its own for that: their trackpad or stick, clicked, is also A and X or the stick
-// pressed in (`share_press`).
-struct Profile { const char *name, *grab, *click, *stick, *stick_press, *lower[2], *upper[2], *touchpad, *touchpad_press; };
-inline constexpr Profile profiles[] = {
-    {"/interaction_profiles/valve/index_controller", "squeeze/force", "trigger/value", "thumbstick", "thumbstick/click", {"a/click", "a/click"}, {"b/click", "b/click"}, "trackpad", "trackpad/force"},
-    {"/interaction_profiles/htc/vive_controller", "squeeze/click", "trigger/value", "trackpad", "menu/click", {"trackpad/click", "trackpad/click"}, {}, "trackpad", "trackpad/click"},
-    {"/interaction_profiles/oculus/touch_controller", "squeeze/value", "trigger/value", "thumbstick", "thumbstick/click", {"x/click", "a/click"}, {"y/click", "b/click"}, "thumbstick", "thumbstick/click"},
-    {"/interaction_profiles/microsoft/motion_controller", "squeeze/click", "trigger/value", "thumbstick", "thumbstick/click", {"trackpad/click", "trackpad/click"}, {"menu/click", "menu/click"}, "trackpad", "trackpad/click"},
-    {"/interaction_profiles/khr/simple_controller", nullptr, "select/click", nullptr, "menu/click", {}, {}, nullptr, nullptr}};
-// A pad press (at x, y) that is also another button's press, one click bound to both: near the middle it is that button,
-// towards the edge the pad's. (Index's pad and buttons are apart: both at once does not happen there.)
-inline void share_press(bool &pad, bool &other, float x, float y) {
-    if (pad && other) { if (std::hypot(x, y) > .5f) other = false; else pad = false; }
-}
 } // namespace xi12::vrhost

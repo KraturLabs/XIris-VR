@@ -11,7 +11,8 @@ static void xr_check(XrResult result, const char *operation) {
     if (XR_FAILED(result)) { char message[192]; sprintf_s(message, "%s failed: OpenXR %d", operation, result); throw std::runtime_error(message); }
 }
 Xr::~Xr() {
-    for (auto *p : {&panels_[0], &panels_[1], &panels_[2], &panels_[3], &panels_[4], &ray_, &dot_}) if (p->chain) xrDestroySwapchain(p->chain);
+    for (auto &p : panels_) if (p.chain) xrDestroySwapchain(p.chain);
+    for (auto *p : {&ray_, &dot_}) if (p->chain) xrDestroySwapchain(p->chain);
     for (auto space : {aim_space_[0], aim_space_[1], grip_space_[0], grip_space_[1]}) if (space) xrDestroySpace(space);
     if (actions_) xrDestroyActionSet(actions_);
     if (ui_chain_) xrDestroySwapchain(ui_chain_);
@@ -95,14 +96,7 @@ bool Xr::poll() {
             else if (change.state == XR_SESSION_STATE_EXITING || change.state == XR_SESSION_STATE_LOSS_PENDING) return false;
             std::printf("OpenXR session state %d\n", change.state);
         }
-        if (event.type == XR_TYPE_EVENT_DATA_INTERACTION_PROFILE_CHANGED)
-            for (unsigned side = 0; side < 2; ++side) {
-                XrInteractionProfileState profile{XR_TYPE_INTERACTION_PROFILE_STATE};
-                char name[XR_MAX_PATH_LENGTH] = "none"; uint32_t length = 0;
-                if (XR_SUCCEEDED(xrGetCurrentInteractionProfile(session_, sides_[side], &profile)) && profile.interactionProfile)
-                    xrPathToString(instance_, profile.interactionProfile, sizeof name, &length, name);
-                std::printf("%s controller: %s\n", side ? "right" : "left", name);
-            }
+        if (event.type == XR_TYPE_EVENT_DATA_INTERACTION_PROFILE_CHANGED) find_controllers(true);
         event = {XR_TYPE_EVENT_DATA_BUFFER};
     }
     xr_check(result, "xrPollEvent"); return true;
@@ -194,10 +188,38 @@ void Xr::fill(ID3D12GraphicsCommandList *list, Picture &p, const std::vector<uin
     barrier(list, p.images[image].texture, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_RENDER_TARGET);
     filled_.push_back(p.chain);
 }
+void Xr::find_controllers(bool say) {
+    int found = -1;   // shortcut: one mapping for both hands (the first known kind); a mixed pair gets the left hand's kind
+    for (unsigned side = 0; side < 2; ++side) {
+        XrInteractionProfileState profile{XR_TYPE_INTERACTION_PROFILE_STATE};
+        char name[XR_MAX_PATH_LENGTH] = "none"; uint32_t length = 0;
+        if (XR_SUCCEEDED(xrGetCurrentInteractionProfile(session_, sides_[side], &profile)) && profile.interactionProfile)
+            xrPathToString(instance_, profile.interactionProfile, sizeof name, &length, name);
+        if (say) std::printf("%s controller: %s\n", side ? "right" : "left", name);
+        for (int i = 0; i < profile_count && found < 0; ++i) if (!std::strcmp(name, profiles[i].path)) found = i;
+    }
+    if (found >= 0 && found != controls_.profile()) use_controls(found);
+}
+static std::wstring controls_file(const std::wstring &folder, int profile) {
+    const char *kind = profiles[profile].file;
+    return folder + L"\\vr-controls-" + std::wstring(kind, kind + std::strlen(kind)) + L".txt";
+}
+void Xr::use_controls(int profile) {
+    std::string text;
+    FILE *f = nullptr;
+    const bool own = !controls_folder.empty() && !_wfopen_s(&f, controls_file(controls_folder, profile).c_str(), L"rb") && f;
+    if (own) {
+        char part[4096];
+        for (size_t n; (n = std::fread(part, 1, sizeof part, f)) > 0;) text.append(part, n);
+        std::fclose(f);
+    }
+    controls_.use(profile, own ? text.c_str() : nullptr);
+    std::printf("controls: %s, %s\n", profiles[profile].label, own ? "the player's own (vr-controls file)" : "as they start");
+}
 void Xr::make_input() {
     XrActionSetCreateInfo set{XR_TYPE_ACTION_SET_CREATE_INFO};
-    strcpy_s(set.actionSetName, "hud"); strcpy_s(set.localizedActionSetName, "HUD panels");
-    xr_check(xrCreateActionSet(instance_, &set, &actions_), "HUD actions");
+    strcpy_s(set.actionSetName, "controls"); strcpy_s(set.localizedActionSetName, "Controllers (set in the headset: Controls panel)");
+    xr_check(xrCreateActionSet(instance_, &set, &actions_), "controller actions");
     const auto path = [&](const char *s) { XrPath p = XR_NULL_PATH; xr_check(xrStringToPath(instance_, s, &p), s); return p; };
     sides_[0] = path("/user/hand/left"); sides_[1] = path("/user/hand/right");
     const auto make = [&](XrAction &action, XrActionType type, const char *name, const char *label) {
@@ -206,23 +228,23 @@ void Xr::make_input() {
         xr_check(xrCreateAction(actions_, &info, &action), name);
     };
     make(aim_, XR_ACTION_TYPE_POSE_INPUT, "aim", "Point"); make(grip_, XR_ACTION_TYPE_POSE_INPUT, "hand", "Hand");
-    make(grab_, XR_ACTION_TYPE_FLOAT_INPUT, "take", "Take a panel"); make(click_, XR_ACTION_TYPE_FLOAT_INPUT, "press", "Press");
-    make(stick_, XR_ACTION_TYPE_VECTOR2F_INPUT, "stick", "Walk, camera"); make(stick_press_, XR_ACTION_TYPE_BOOLEAN_INPUT, "stick_press", "Left: show or hide the HUD");
-    make(lower_, XR_ACTION_TYPE_BOOLEAN_INPUT, "lower", "Gamepad A (right), X (left)"); make(upper_, XR_ACTION_TYPE_BOOLEAN_INPUT, "upper", "Gamepad B (right), Y (left)");
-    make(touchpad_, XR_ACTION_TYPE_VECTOR2F_INPUT, "touchpad", "Gamepad D-pad (left), start and back (right)"); make(touchpad_press_, XR_ACTION_TYPE_FLOAT_INPUT, "touchpad_press", "Press the touchpad");
-    // (profiles: hud_layout.hpp. The Index controller's squeeze/value says how far the fingers are round it, which a hand
-    // that holds it always is.)
-    for (const auto &p : profiles) {
+    make(trigger_, XR_ACTION_TYPE_FLOAT_INPUT, "trigger", "Trigger"); make(squeeze_, XR_ACTION_TYPE_FLOAT_INPUT, "grip", "Grip");
+    make(lower_, XR_ACTION_TYPE_BOOLEAN_INPUT, "lower", "A or X"); make(upper_, XR_ACTION_TYPE_BOOLEAN_INPUT, "upper", "B or Y");
+    make(menu_, XR_ACTION_TYPE_BOOLEAN_INPUT, "menu", "Menu");
+    make(stick_, XR_ACTION_TYPE_VECTOR2F_INPUT, "stick", "Stick"); make(stick_click_, XR_ACTION_TYPE_BOOLEAN_INPUT, "stick_click", "Stick click");
+    make(pad_, XR_ACTION_TYPE_VECTOR2F_INPUT, "trackpad", "Trackpad"); make(pad_click_, XR_ACTION_TYPE_FLOAT_INPUT, "trackpad_click", "Trackpad press");
+    for (const auto &p : profiles) {   // (controls.hpp)
         std::vector<XrActionSuggestedBinding> bindings;
         for (unsigned side = 0; side < 2; ++side) {
             const std::string at = std::string(side ? "/user/hand/right" : "/user/hand/left") + "/input/";
             const auto bind = [&](XrAction action, const char *input) { if (input) bindings.push_back({action, path((at + input).c_str())}); };
-            bind(aim_, "aim/pose"); bind(grip_, "grip/pose"); bind(grab_, p.grab); bind(click_, p.click); bind(stick_, p.stick); bind(stick_press_, p.stick_press);
-            bind(lower_, p.lower[side]); bind(upper_, p.upper[side]); bind(touchpad_, p.touchpad); bind(touchpad_press_, p.touchpad_press);
+            bind(aim_, "aim/pose"); bind(grip_, "grip/pose"); bind(trigger_, p.trigger); bind(squeeze_, p.grip); bind(lower_, p.lower[side]);
+            bind(upper_, p.upper[side]); bind(menu_, p.menu[side]); bind(stick_, p.stick); bind(stick_click_, p.stick_click); bind(pad_, p.pad);
+            bind(pad_click_, p.pad_click);
         }
         XrInteractionProfileSuggestedBinding suggest{XR_TYPE_INTERACTION_PROFILE_SUGGESTED_BINDING};
-        suggest.interactionProfile = path(p.name); suggest.suggestedBindings = bindings.data(); suggest.countSuggestedBindings = uint32_t(bindings.size());
-        if (const XrResult r = xrSuggestInteractionProfileBindings(instance_, &suggest); XR_FAILED(r)) std::printf("controller profile %s not taken: OpenXR %d\n", p.name, r);
+        suggest.interactionProfile = path(p.path); suggest.suggestedBindings = bindings.data(); suggest.countSuggestedBindings = uint32_t(bindings.size());
+        if (const XrResult r = xrSuggestInteractionProfileBindings(instance_, &suggest); XR_FAILED(r)) std::printf("controller profile %s not taken: OpenXR %d\n", p.path, r);
     }
     XrSessionActionSetsAttachInfo attach{XR_TYPE_SESSION_ACTION_SETS_ATTACH_INFO}; attach.countActionSets = 1; attach.actionSets = &actions_;
     xr_check(xrAttachSessionActionSets(session_, &attach), "HUD actions attach");
@@ -239,7 +261,11 @@ vr::Pad Xr::input(Hud &hud, Layout &layout, const vr::HostState &host) {
     const XrActiveActionSet active{actions_, XR_NULL_PATH};
     XrActionsSyncInfo sync{XR_TYPE_ACTIONS_SYNC_INFO}; sync.countActiveActionSets = 1; sync.activeActionSets = &active;
     const bool focused = xrSyncActions(session_, &sync) == XR_SUCCESS;   // (anything else: another program has the controllers)
-    struct Rest { bool lower, upper, stick_press, touchpad; XrVector2f at; } rest[2]{};
+    // (a runtime that never says which controllers it has: asked now and then, since without that they do nothing)
+    if (focused && controls_.profile() < 0 && (find_after_ -= seconds) < 0) { find_after_ = 1; find_controllers(false); }
+    Controls::Hand in[2];
+    // (a Vive wand's trackpad moves, sizes and scrolls the panels as a stick does)
+    const bool has_stick = controls_.profile() < 0 || profiles[controls_.profile()].stick;
     for (unsigned side = 0; side < 2; ++side) {
         Hand &hand = hands_[side];
         const auto locate = [&](XrSpace space, Place &place) {
@@ -265,21 +291,36 @@ vr::Pad Xr::input(Hud &hud, Layout &layout, const vr::HostState &host) {
             XrActionStateBoolean down{XR_TYPE_ACTION_STATE_BOOLEAN}; get.action = action;
             return XR_SUCCEEDED(xrGetActionStateBoolean(session_, &get, &down)) && down.isActive && down.currentState;
         };
-        auto &r = rest[side];   // (pressed half way and back is not two presses)
-        hand.grab = amount(grab_) > (hand.grab ? .25f : .5f); hand.click = amount(click_) > (hand.click ? .3f : .5f);
-        const XrVector2f stick = two(stick_); hand.stick_x = stick.x; hand.stick_y = stick.y;
-        r.lower = button(lower_); r.upper = button(upper_); r.stick_press = button(stick_press_);
-        r.touchpad = touchpad_down_[side] = amount(touchpad_press_) > (touchpad_down_[side] ? .1f : .2f); r.at = two(touchpad_);
-        share_press(r.touchpad, r.lower, r.at.x, r.at.y); share_press(r.touchpad, r.stick_press, r.at.x, r.at.y);
+        auto &c = in[side];   // (pressed half way and back is not two presses)
+        hand.grab = c.grip = amount(squeeze_) > (hand.grab ? .25f : .5f); hand.click = c.trigger = amount(trigger_) > (hand.click ? .3f : .5f);
+        c.lower = button(lower_); c.upper = button(upper_); c.menu = button(menu_); c.stick_click = button(stick_click_);
+        c.pad_click = pad_down_[side] = amount(pad_click_) > (pad_down_[side] ? .1f : .2f);
+        const XrVector2f stick = two(stick_), pad = two(pad_);
+        c.stick[0] = stick.x; c.stick[1] = stick.y; c.pad[0] = pad.x; c.pad[1] = pad.y;
+        hand.stick_x = has_stick ? stick.x : pad.x; hand.stick_y = has_stick ? stick.y : pad.y;
         // A controller lying still shows no ray.
         still_[side] = hand.valid && length(hand.grip.at - was_[side]) < .002f ? still_[side] + seconds : 0;
         was_[side] = hand.grip.at;
     }
-    if (rest[0].stick_press && !toggled_ && hands_[0].valid) hud.toggle();
-    toggled_ = rest[0].stick_press;
+    const bool was_open = controls_.open();
+    if (controls_.listening()) for (auto &hand : hands_) hand.grab = hand.click = false;   // (a press now answers the Controls panel)
     layout.update(hands_, head_, seconds);
+    for (unsigned side = 0; side < 2; ++side) {
+        const auto &point = layout.pointing[side];
+        auto &c = in[side];
+        c.valid = hands_[side].valid; c.busy = point.held;   // (a hand that carries a panel does nothing else)
+        c.trigger_free = !layout.click_used[side]; c.grip_free = !layout.grab_used[side]; c.stick_free = !(side && point.panel == ChatPanel);
+    }
+    const auto out = controls_.frame(in, seconds);
+    if (out.toggle) hud.toggle();
+    recenter_ |= out.recenter;
+    if (controls_.open() && !was_open) {   // it opens ahead of where you look, a little low
+        const auto &e = host.eyes[0].pose;
+        Vec ahead = rotate({e.x, e.y, e.z, e.w}, {0, 0, -1}); ahead.y = 0; ahead = unit(ahead);
+        auto &panel = layout.panels[ControlsPanel];
+        panel.anchor = Room; panel.place.at = head_ + ahead * 1.3f + Vec{0, -.12f, 0}; panel.place.turn = facing(panel.place.at, head_);
+    }
     int lit = -1; bool held = false;
-    vr::Pad pad{};
     for (unsigned side = 0; side < 2; ++side) {
         const auto &point = layout.pointing[side];
         const Hand &hand = hands_[side];
@@ -288,30 +329,29 @@ vr::Pad Xr::input(Hud &hud, Layout &layout, const vr::HostState &host) {
                 now < 0 ? "" : layout.by_click[side] ? " (trigger)" : " (grip)");
             carried_[side] = now;
         }
-        if (hand.valid) pad.active = 1;
-        if (hand.valid && !point.held) {   // (a hand that carries a panel does nothing else)
-            const auto &r = rest[side];
-            const auto put = [&](bool on, unsigned button) { if (on) pad.buttons |= uint16_t(button); };
-            if (hand.click && !layout.click_used[side]) pad.trigger[side] = 255;   // (to the game any pull is a press)
-            put(hand.grab && !layout.grab_used[side], side ? 0x200 : 0x100);
-            put(r.lower, side ? 0x1000 : 0x4000); put(r.upper, side ? 0x2000 : 0x8000);
-            const bool across = std::fabs(r.at.x) > std::fabs(r.at.y);
-            if (side) { put(r.stick_press, 0x80); put(r.touchpad, r.at.y >= 0 ? 0x10 : 0x20); }
-            else put(r.touchpad, across ? (r.at.x < 0 ? 4 : 8) : (r.at.y > 0 ? 1 : 2));
-            // (a stick or trackpad clicked for the D-pad, Start or Back does not walk or turn the camera as well)
-            if (!(side && point.panel == ChatPanel) && !r.touchpad && std::hypot(hand.stick_x, hand.stick_y) > .12f) {
-                auto *stick = side ? pad.right : pad.left;
-                stick[0] = int16_t(32767 * std::clamp(hand.stick_x, -1.f, 1.f)); stick[1] = int16_t(32767 * std::clamp(hand.stick_y, -1.f, 1.f));
-            }
-        }
         if (point.panel < 0) continue;
         if (lit < 0 || point.held) lit = point.panel;
         held |= point.held;
-        if (point.clicked) hud.click(point.panel, point.u, point.v);
+        if (point.clicked && point.panel == ControlsPanel) controls_.click(point.u * controls_width, point.v * controls_height);
+        else if (point.clicked) hud.click(point.panel, point.u, point.v);
         if (side && point.panel == ChatPanel && !point.held && std::fabs(hand.stick_y) > .3f) hud.scroll(hand.stick_y * 12 * seconds);
     }
     hud.point(lit, held);
-    return pad;
+    if (controls_.revision() != controls_shown_) {
+        controls_shown_ = controls_.revision();
+        const auto view = controls_.view();
+        hud.controls(controls_.open() ? &view : nullptr);
+    }
+    if (controls_.changed && controls_.profile() >= 0) {
+        controls_.changed = false;
+        const auto path = controls_file(controls_folder, controls_.profile());
+        const auto text = controls_.text();
+        FILE *f = nullptr;
+        const bool saved = !controls_folder.empty() && !_wfopen_s(&f, path.c_str(), L"wb") && f && std::fwrite(text.data(), 1, text.size(), f) == text.size();
+        if (f) std::fclose(f);
+        std::printf("controls for %s %s\n", profiles[controls_.profile()].label, saved ? "saved" : "NOT saved");
+    }
+    return out.pad;
 }
 void Xr::add_quad(const Picture &p, const Place &place, float across, float down, float used, float distance) {
     XrCompositionLayerQuad q{XR_TYPE_COMPOSITION_LAYER_QUAD};
