@@ -408,20 +408,29 @@ void Hud::run() {
                         ui(row.empty() ? "-" : row, x + name_room, y + 10, 16, row.empty() ? rgb(0x6b7684) : rgb(0xd6dae2), controls_column - name_room - 52, DWRITE_FONT_WEIGHT_NORMAL);
                         if (!row.empty() && t != ShowHide) p.text(L"\x00D7", x + controls_column - 40, y + 4, 22, rgb(0xaab4c2), false, 0, false, L"Segoe UI");
                     }
-                    if (!controls.about.empty()) {   // what the controller has, a paragraph a line
+                    if (!controls.about.empty()) {   // what the controller has: "# " a heading, "- " an item, else a paragraph
                         const float room = controls_width - controls_about - side;
                         p.box(controls_about - 16, controls_top, controls_about - 15, controls_top + controls_rows * controls_row, 0, rgb(0x2c3542));
-                        ui("On your " + controls.controller, controls_about, controls_top + 4, 19, text_colour, room);
-                        float y = controls_top + 40;
+                        ui("Available controls", controls_about, controls_top, 19, text_colour, room);
+                        float y = controls_top + 30;
                         for (size_t at = 0; at < controls.about.size();) {
                             const size_t end = (std::min)(controls.about.find('\n', at), controls.about.size());
                             const std::string line = controls.about.substr(at, end - at);
                             at = end + 1;
-                            auto layout = p.lay(std::wstring(line.begin(), line.end()), 15, L"Segoe UI", DWRITE_FONT_WEIGHT_NORMAL, room, true);
+                            if (line.rfind("# ", 0) == 0) {
+                                y += 8;
+                                ui(line.substr(2), controls_about, y, 16, line.find("Shift") != std::string::npos ? selected_colour : text_colour, room);
+                                y += 24;
+                                continue;
+                            }
+                            const bool item = line.rfind("- ", 0) == 0;
+                            const std::string body = item ? line.substr(2) : line;
+                            if (item) p.text(L"\x2022", controls_about + 2, y, 15, rgb(0x8893a2), false, 0, false, L"Segoe UI");
+                            const float indent = item ? 16.f : 0.f;
+                            auto layout = p.lay(std::wstring(body.begin(), body.end()), 15, L"Segoe UI", DWRITE_FONT_WEIGHT_NORMAL, room - indent, true);
                             DWRITE_TEXT_METRICS m{}; layout->GetMetrics(&m);
-                            const bool shift = line.rfind("Shift", 0) == 0;
-                            p.target()->DrawTextLayout({controls_about, y}, layout.Get(), p.brush(shift ? selected_colour : rgb(0xc4cad4)));
-                            y += m.height + 10;
+                            p.target()->DrawTextLayout({controls_about + indent, y}, layout.Get(), p.brush(rgb(0xc4cad4)));
+                            y += m.height + (item ? 2.f : 6.f);
                         }
                     }
                     for (const auto &[x, name] : {std::pair{20.f, "Defaults"}, std::pair{controls_width - 230, "Done"}}) {

@@ -76,14 +76,23 @@ static void mapping() {
     check(!step(index, h).pad.left[0] && !step(index, h).pad.trigger[0], "a hand that carries a panel does nothing else");
     h[0] = {}; h[0].valid = true; h[1] = h[0];
 
-    // Touch: the stick clicked towards an edge is the D-pad and does not walk; straight in, Show or hide (a tap).
+    // Touch: Shift (the left menu button) held, the right stick pushed aside is the D-pad and does not turn the camera;
+    // without it, it does. The left stick clicked, pushed aside or not, is Show or hide (a tap).
     Controls touch; touch.use(kind("touch"), nullptr);
+    h[0].menu = true; step(touch, h); h[1].stick[0] = -.9f;
+    out = step(touch, h);
+    check(out.pad.buttons == 4 && !out.pad.right[0], "Touch: Shift + the right stick pushed left is D-pad left, and does not turn the camera");
+    h[0].menu = false; h[1].stick[0] = 0; step(touch, h); h[1].stick[0] = -.9f;
+    out = step(touch, h);
+    check(!out.pad.buttons && out.pad.right[0] < -16000, "without Shift it turns the camera");
+    h[1].stick[0] = 0; h[0].menu = true; step(touch, h); h[1].lower = true;
+    check(step(touch, h).pad.buttons == 0x10, "Shift + A is Start");
+    h[1].lower = h[0].menu = false; step(touch, h);
     h[0].stick[0] = -.9f; h[0].stick_click = true;
     out = step(touch, h);
-    check(out.pad.buttons == 4 && !out.pad.left[0], "Touch: the left stick pushed left and clicked is D-pad left, and does not walk");
-    h[0].stick[0] = 0; h[0].stick_click = false; step(touch, h);
-    h[0].stick_click = true; step(touch, h); h[0].stick_click = false;
-    check(step(touch, h).toggle, "the left stick clicked straight in, a tap: show or hide the panels");
+    check(!out.pad.buttons && out.pad.left[0] < -16000, "the left stick clicked while pushed: no D-pad, and it still walks");
+    h[0].stick[0] = 0; h[0].stick_click = false;
+    check(step(touch, h).toggle, "the left stick clicked, a tap: show or hide the panels");
     h[0].stick_click = true;
     for (int i = 0; i < 100; ++i) step(touch, h);
     check(touch.open(), "held: the Controls panel opens");
@@ -103,12 +112,15 @@ static void mapping() {
     check(touch.view().note.find("other controls do their Shift actions") != std::string::npos, "Shift says it is a modifier");
     h[0].grip = true; step(touch, h); h[0].grip = false; step(touch, h);
     check(touch.at(0, 0, Grip) == Shift, "the left grip is Shift");
-    controls_row_at(DpadUp, x, y); touch.click(x + 40, y + 10);
+    controls_row_at(Recenter, x, y); touch.click(x + 40, y + 10);
+    h[0].stick[1] = .9f; step(touch, h);
+    check(touch.listening(), "a stick pushed aside without Shift is no answer");
+    h[0].stick[1] = 0; step(touch, h);
     h[0].grip = true; step(touch, h);
     check(touch.listening(), "holding Shift is not the answer");
-    h[1].stick[1] = .9f; step(touch, h);
-    check(touch.at(1, 1, StickUp) == DpadUp && touch.at(0, 1, StickUp) == None, "Shift + right stick up is D-pad up");
-    h[0].grip = false; h[1].stick[1] = 0; step(touch, h);
+    h[0].stick[1] = .9f; step(touch, h);
+    check(touch.at(1, 0, StickUp) == Recenter && touch.at(0, 0, StickUp) == None, "Shift + left stick up is Recenter");
+    h[0].grip = false; h[0].stick[1] = 0; step(touch, h);
     controls_row_at(PadA, x, y); touch.click(x + 40, y + 10);
     h[0].stick_click = true; step(touch, h); h[0].stick_click = false; step(touch, h);
     check(touch.at(0, 0, StickClick) == ShowHide && touch.view().note.find("opens this panel") != std::string::npos,
@@ -126,7 +138,7 @@ static void mapping() {
     h[1].stick[1] = .9f; out = step(touch, h);
     check(out.pad.buttons == 1 && !out.pad.right[1], "Shift + right stick up: D-pad up, no camera");
     h[0].grip = false; out = step(touch, h);
-    check(out.pad.buttons == 1, "letting go of Shift: the push keeps what it started as");
+    check(out.pad.buttons == 1 && !out.pad.right[1], "letting go of Shift: the push keeps what it started as, and turns nothing");
     h[1].stick[1] = 0; step(touch, h); h[1].stick[1] = .9f; out = step(touch, h);
     check(!out.pad.buttons && out.pad.right[1] > 16000, "and a new push turns the camera");
     h[1].stick[1] = 0; h[1].upper = true;
@@ -136,9 +148,10 @@ static void mapping() {
     Controls again; again.use(kind("touch"), touch.text().c_str());
     for (int shift = 0; shift < 2; ++shift) for (int hand = 0; hand < 2; ++hand) for (int c = 0; c < control_count; ++c)
         check(again.at(shift, hand, c) == touch.at(shift, hand, c), "loaded as saved");
-    Controls odd; odd.use(kind("touch"), "left trigger left-stick\nleft stick a\nshift left grip shift\nright banana a\nleft trackpad a\nright lower recenter\n");
+    Controls odd; odd.use(kind("touch"), "left trigger left-stick\nleft stick a\nshift left grip shift\nright banana a\nleft trackpad a\nright lower recenter\n"
+        "left stick-up a\nshift left stick-down b\nleft stick-click-up a\n");
     check(odd.at(0, 0, Trigger) == None && odd.at(0, 0, Stick) == None && odd.at(1, 0, Grip) == Unset && odd.at(0, 1, Lower) == Recenter &&
-        odd.at(0, 0, StickClick) == ShowHide, "lines that do not fit are left out");
+        odd.at(0, 0, StickUp) == None && odd.at(1, 0, StickDown) == PadB && odd.at(0, 0, StickClick) == ShowHide, "lines that do not fit are left out");
     Controls::Hand r[2]; r[1].valid = true; r[1].lower = true;
     check(step(odd, r).recenter && !step(odd, r).recenter, "a control can recenter, once a press");
 }
@@ -160,10 +173,10 @@ static void game_names() {
     check(c.name(PadA) == "Auto-run / Macros (Ctrl) (A)", "named from the game's settings");
     for (int i = 0; i < profile_count; ++i) {
         const std::string a = about(profiles[i]);
-        check(a.find("Shift is a modifier") != std::string::npos && (a.find("Stick:") != std::string::npos) == (profiles[i].stick != nullptr) &&
-            (a.find("Trackpad:") != std::string::npos) == (profiles[i].pad != nullptr), (std::string(profiles[i].label) + ": what it has").c_str());
+        check(a.find("# Shift modifier") != std::string::npos && (a.find("# Thumbstick") != std::string::npos) == (profiles[i].stick != nullptr) &&
+            (a.find("# Trackpad") != std::string::npos) == (profiles[i].pad != nullptr), (std::string(profiles[i].label) + ": what it has").c_str());
     }
-    check(about(profiles[2]).find("X and Y on the left, A and B on the right") != std::string::npos, "Touch's face buttons");
+    check(about(profiles[2]).find("- X and Y (left), A and B (right)\n- Menu (left)\n") != std::string::npos, "Touch's buttons");
 }
 int main() {
     bindings();

@@ -61,15 +61,17 @@ inline std::string game_pad_layout() {
     return default_pad_layout;
 }
 
-// A hand's controls. A stick or trackpad moves a stick; clicked, where it is held says which control the click is (the
-// middle, or an edge: up, down, left, right, in that order after it). A stick pushed to an edge can be a button too.
-enum Control : uint8_t { Trigger, Grip, Lower, Upper, Menu,
-    Stick, StickUp, StickDown, StickLeft, StickRight, StickClick, StickClickUp, StickClickDown, StickClickLeft, StickClickRight,
+// A hand's controls. A stick or trackpad moves a stick. A trackpad pressed: where it is pressed says which control it is
+// (the middle, or an edge: up, down, left, right, in that order after it). A stick's click is one, wherever it is held
+// (clicks of a stick pushed aside moved the player as well). A stick pushed to an edge is a button only in the Shift set,
+// so without Shift a stick always moves.
+enum Control : uint8_t { Trigger, Grip, Lower, Upper, Menu, Stick, StickUp, StickDown, StickLeft, StickRight, StickClick,
     Trackpad, PadClick, PadClickUp, PadClickDown, PadClickLeft, PadClickRight, control_count };
 inline constexpr const char *control_names[control_count] = {"trigger", "grip", "lower", "upper", "menu", "stick", "stick-up", "stick-down",
-    "stick-left", "stick-right", "stick-click", "stick-click-up", "stick-click-down", "stick-click-left", "stick-click-right", "trackpad",
-    "trackpad-click", "trackpad-click-up", "trackpad-click-down", "trackpad-click-left", "trackpad-click-right"};
+    "stick-left", "stick-right", "stick-click", "trackpad", "trackpad-click", "trackpad-click-up", "trackpad-click-down", "trackpad-click-left",
+    "trackpad-click-right"};
 inline bool is_move(int c) { return c == Stick || c == Trackpad; }
+inline bool is_push(int c) { return c >= StickUp && c <= StickRight; }
 // Where a stick or trackpad is held: 1 up, 2 down, 3 left, 4 right; 0 near the middle, if that counts.
 inline int zone(float x, float y, bool middle) {
     if (middle && x * x + y * y < .25f) return 0;
@@ -100,8 +102,8 @@ inline constexpr Profile profiles[] = {
     {"/interaction_profiles/oculus/touch_controller", "Touch (Quest, Rift)", "touch", "trigger/value", "squeeze/value", {"x/click", "a/click"},
         {"y/click", "b/click"}, {"menu/click", nullptr}, "thumbstick", "thumbstick/click", nullptr, nullptr, {"X", "A"}, {"Y", "B"},
         "left lower x\nleft upper y\nright lower a\nright upper b\nleft stick left-stick\nright stick right-stick\nleft stick-click show-hide\n"
-        "right stick-click rs\nleft stick-click-up dpad-up\nleft stick-click-down dpad-down\nleft stick-click-left dpad-left\n"
-        "left stick-click-right dpad-right\nright stick-click-up start\nright stick-click-down back\n"},
+        "right stick-click rs\nleft menu shift\nshift right stick-up dpad-up\nshift right stick-down dpad-down\nshift right stick-left dpad-left\n"
+        "shift right stick-right dpad-right\nshift right lower start\nshift right upper back\n"},
     {"/interaction_profiles/microsoft/motion_controller", "Windows Mixed Reality", "wmr", "trigger/value", "squeeze/click", {}, {},
         {"menu/click", "menu/click"}, "thumbstick", "thumbstick/click", "trackpad", "trackpad/click", {}, {},
         "left menu y\nright menu b\nleft stick left-stick\nright stick right-stick\nleft stick-click show-hide\nright stick-click rs\n"
@@ -117,19 +119,19 @@ inline bool has(const Profile &p, int hand, int c) {
     default: return c < Trackpad ? (c < StickClick ? p.stick : p.stick_click) : (c == Trackpad ? p.pad : p.pad_click);
     }
 }
-// What a controller has, for the panel: a paragraph a line.
+// What a controller has, on each hand, for the panel: a line each, "# " a heading, "- " an item, else a paragraph.
 inline std::string about(const Profile &p) {
-    std::string s = p.grip ? "Trigger and grip, on each hand.\n" : "Trigger, on each hand.\n";
-    if (p.lower[0] && p.lower[1] && !std::strcmp(p.lower_label[0], p.lower_label[1]))
-        s += std::string(p.lower_label[0]) + " and " + p.upper_label[0] + ", on each hand.\n";
+    std::string s = "# Buttons\n";
+    if (p.lower[0] && p.lower[1] && !std::strcmp(p.lower_label[0], p.lower_label[1])) s += std::string("- ") + p.lower_label[0] + " and " + p.upper_label[0] + "\n";
     else if (p.lower[0] && p.lower[1])
-        s += std::string(p.lower_label[0]) + " and " + p.upper_label[0] + " on the left, " + p.lower_label[1] + " and " + p.upper_label[1] + " on the right.\n";
-    if (p.menu[0]) s += p.menu[1] ? "Menu, on each hand.\n" : "Menu, on the left hand.\n";
-    if (p.stick) s += "Stick: push it to walk or turn. Click it straight in, or hold it up, down, left or right and click: five clicks "
-                      "of their own. Pushed to an edge without a click, it can be a button too.\n";
-    if (p.pad) s += "Trackpad: press it in the middle, or near its top, bottom, left or right edge: five presses of their own. Touched, "
-                    "it can steer like a stick.\n";
-    return s + "Shift is a modifier: hold the control you give it, and any other control can do a second action while it is held.";
+        s += std::string("- ") + p.lower_label[0] + " and " + p.upper_label[0] + " (left), " + p.lower_label[1] + " and " + p.upper_label[1] + " (right)\n";
+    if (p.menu[0]) s += p.menu[1] ? "- Menu\n" : "- Menu (left)\n";
+    s += p.grip ? "- Trigger\n- Grip\n" : "- Trigger\n";
+    if (p.stick) s += "# Thumbstick\n- Analog movement\n- Click\n- Pushed to a side, with Shift held\n";
+    if (p.pad) s += "# Trackpad\n- Analog movement, touched\n- Center click\n- Top, bottom, left and right clicks\n";
+    const std::string b = p.lower[1] ? p.lower_label[1] : "Menu";
+    return s + "# Shift modifier\nGive a control Shift for a second set: while it is held, every other control does its Shift action.\n"
+        "For example, " + b + " could Confirm, while Shift + " + b + " opens the Main menu.";
 }
 
 // The Controls panel, in its own units: a title and a line, a row a target in two columns, what the controller has to
@@ -201,7 +203,8 @@ public:
             if (n != 3 + shift || w[0][0] == '#') continue;
             const int hand = !std::strcmp(w[shift], "right") ? 1 : !std::strcmp(w[shift], "left") ? 0 : -1;
             const int c = find(control_names, w[shift + 1]), t = find(target_names, w[shift + 2]);
-            if (hand < 0 || c < 0 || t < 0 || !has(profiles[profile_], hand, c) || (t != None && is_stick(t) != is_move(c)) || (shift && t == Shift)) continue;
+            if (hand < 0 || c < 0 || t < 0 || !has(profiles[profile_], hand, c) || (t != None && is_stick(t) != is_move(c)) || (shift && t == Shift) ||
+                (!shift && is_push(c))) continue;
             map_[shift][hand][c] = Target(t); ++taken;
         }
         return taken;
@@ -260,8 +263,9 @@ public:
                 const Target t = resolve(h, pad ? Trackpad : Stick, shift);
                 const float *v = pad ? c.pad : c.stick;
                 const int click = pad ? PadClickSource : StickClickSource;
-                // A stick or trackpad clicked at an edge, or whose pushes are buttons, does not walk or turn the camera as well.
-                if (!is_stick(t) || !c.stick_free || (down_[h][click] && slot_[h][click] != (pad ? PadClick : StickClick)) || (!pad && pushes(h, shift)) ||
+                // A trackpad pressed at an edge, or a stick whose pushes are buttons, does not walk or turn the camera as well.
+                if (!is_stick(t) || !c.stick_free || (down_[h][click] && slot_[h][click] != (pad ? PadClick : StickClick)) ||
+                    (!pad && (pushes(h, shift) || held_[h][Push] != None)) ||
                     std::hypot(v[0], v[1]) <= .12f) continue;
                 int16_t *to = t == LeftStick ? out.pad.left : out.pad.right;
                 to[0] = int16_t(32767 * std::clamp(v[0], -1.f, 1.f)); to[1] = int16_t(32767 * std::clamp(v[1], -1.f, 1.f));
@@ -289,8 +293,9 @@ public:
         v.listening = listening_;
         v.note = listening_ == Shift ? "Press what you want for Shift: while you hold it, other controls do their Shift actions  " +
                 std::to_string(int(std::ceil(listen_left_))) :
-            listening_ >= 0 ? "Press, push or click what you want for " + name(listening_) +
-                (is_stick(listening_) ? " (move a stick or the trackpad; hold Shift for the Shift set)" : " (hold Shift as well for the Shift set)") +
+            listening_ >= 0 ? (is_stick(listening_) ? "Move the stick or trackpad you want for " : "Press or click what you want for ") + name(listening_) +
+                (is_stick(listening_) || profile_ < 0 || !profiles[profile_].stick ? ". Hold Shift as well for the Shift set." :
+                    ". Hold Shift as well for the Shift set, where a stick pushed aside counts too.") +
                 "  " + std::to_string(int(std::ceil(listen_left_))) :
             !note_.empty() ? note_ : "Point at a row and pull the trigger, then use the control you want for it. Hold Show or hide panels to close.";
         for (int t = 0; t < target_count; ++t) v.games[t] = games_[t];
@@ -328,8 +333,8 @@ private:
     }
     void press(int h, int s, const Hand &c, bool shift) {
         const float *v = s == PadClickSource ? c.pad : c.stick;
-        const int base = s == StickClickSource ? StickClick : PadClick;
-        int slot = s <= Menu ? s : s == Push ? Stick + zone(v[0], v[1], false) : s == PadPush ? Trackpad : base + zone(v[0], v[1], true);
+        int slot = s <= Menu ? s : s == Push ? Stick + zone(v[0], v[1], false) : s == PadPush ? Trackpad : s == StickClickSource ? StickClick :
+            PadClick + zone(v[0], v[1], true);
         held_[h][s] = None;
         if (listening_ >= 0) {
             if (listening_ != Shift && map_[0][h][slot] == Shift) held_[h][s] = Shift;   // held for the Shift set
@@ -337,8 +342,8 @@ private:
             return;
         }
         Target t = resolve(h, slot, shift);
-        if (t == None && (s == StickClickSource || s == PadClickSource)) {   // a part of a click without its own: the middle's, or the nearest edge's
-            slot = slot == base ? base + zone(v[0], v[1], false) : base;
+        if (t == None && s == PadClickSource) {   // a part of a trackpad without its own: the middle's, or the nearest edge's
+            slot = slot == PadClick ? PadClick + zone(v[0], v[1], false) : PadClick;
             t = resolve(h, slot, shift);
         }
         slot_[h][s] = slot;
@@ -351,6 +356,7 @@ private:
         if (is_stick(t) ? s != Push && s != PadPush : s == PadPush) return;
         if (is_stick(t)) slot = s == Push ? Stick : Trackpad;
         const int layer = shift && t != Shift;
+        if (s == Push && !is_stick(t) && !layer) return;   // (a stick pushed aside is a button only with Shift)
         listening_ = -1; ++revision_;
         if (!layer && map_[0][h][slot] == ShowHide && t != ShowHide && count(ShowHide) == 1) {
             note_ = label(0, h, slot) + " opens this panel: give Show or hide panels another control first.";
