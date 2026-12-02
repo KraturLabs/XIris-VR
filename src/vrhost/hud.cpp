@@ -332,8 +332,9 @@ void Hud::run() {
                     case ChatPanel: { const int lines = int(scroll); add(&line_serial, 4); add(&tab, 4); add(&lines, 4); break; }
                     case AlliancePanel: add(state->party + 6, 12 * sizeof(h::Person)); break;
                     case ControlsPanel:
-                        for (const auto *s : {&controls.controller, &controls.note}) key += *s + '\n';
+                        for (const auto *s : {&controls.controller, &controls.about, &controls.note}) key += *s + '\n';
                         for (const auto &row : controls.rows) key += row + '\n';
+                        for (const auto &game : controls.games) key += game + '\n';
                         add(&controls.listening, 4); break;
                     }
                 }
@@ -393,17 +394,35 @@ void Hud::run() {
                 }
                 case ControlsPanel: {   // (its places: controls.hpp, where the clicks are taken apart)
                     const auto ui = [&](const std::string &s, float x, float y, float size, Colour c, float room, DWRITE_FONT_WEIGHT weight = DWRITE_FONT_WEIGHT_SEMI_BOLD) {
-                        p.text(std::wstring(s.begin(), s.end()), x, y, size, c, false, room, false, L"Segoe UI", weight);   // (ours: ASCII)
+                        return p.text(std::wstring(s.begin(), s.end()), x, y, size, c, false, room, false, L"Segoe UI", weight);   // (ours: ASCII)
                     };
                     p.text(L"Controls: " + std::wstring(controls.controller.begin(), controls.controller.end()), side, 16, 26, text_colour);
                     ui(controls.note, side, 56, 18, controls.listening >= 0 ? selected_colour : rgb(0xaab4c2), w);
+                    constexpr float name_room = 250;   // a row: what it does in the game and the pad button that does it, its controls, its x
                     for (int t = 1; t < target_count; ++t) {
                         float x, y; controls_row_at(t, x, y);
-                        const std::string &row = controls.rows[t];
+                        const std::string &row = controls.rows[t], &game = controls.games[t];
                         if (t == controls.listening) p.box(x - 8, y + 2, x + controls_column - 12, y + controls_row - 2, 8, rgb(0x3d5a80));
-                        ui(target_labels[t], x, y + 8, 18, text_colour, 186);
-                        ui(row.empty() ? "-" : row, x + 192, y + 10, 16, row.empty() ? rgb(0x6b7684) : rgb(0xd6dae2), controls_column - 248, DWRITE_FONT_WEIGHT_NORMAL);
+                        const float used = ui(game.empty() ? target_labels[t] : game, x, y + 8, 17, text_colour, name_room - 8);
+                        if (!game.empty() && used < name_room - 30) ui(target_labels[t], x + used + 7, y + 12, 13, rgb(0x8893a2), name_room - 8 - used - 7, DWRITE_FONT_WEIGHT_NORMAL);
+                        ui(row.empty() ? "-" : row, x + name_room, y + 10, 16, row.empty() ? rgb(0x6b7684) : rgb(0xd6dae2), controls_column - name_room - 52, DWRITE_FONT_WEIGHT_NORMAL);
                         if (!row.empty() && t != ShowHide) p.text(L"\x00D7", x + controls_column - 40, y + 4, 22, rgb(0xaab4c2), false, 0, false, L"Segoe UI");
+                    }
+                    if (!controls.about.empty()) {   // what the controller has, a paragraph a line
+                        const float room = controls_width - controls_about - side;
+                        p.box(controls_about - 16, controls_top, controls_about - 15, controls_top + controls_rows * controls_row, 0, rgb(0x2c3542));
+                        ui("On your " + controls.controller, controls_about, controls_top + 4, 19, text_colour, room);
+                        float y = controls_top + 40;
+                        for (size_t at = 0; at < controls.about.size();) {
+                            const size_t end = (std::min)(controls.about.find('\n', at), controls.about.size());
+                            const std::string line = controls.about.substr(at, end - at);
+                            at = end + 1;
+                            auto layout = p.lay(std::wstring(line.begin(), line.end()), 15, L"Segoe UI", DWRITE_FONT_WEIGHT_NORMAL, room, true);
+                            DWRITE_TEXT_METRICS m{}; layout->GetMetrics(&m);
+                            const bool shift = line.rfind("Shift", 0) == 0;
+                            p.target()->DrawTextLayout({controls_about, y}, layout.Get(), p.brush(shift ? selected_colour : rgb(0xc4cad4)));
+                            y += m.height + 10;
+                        }
                     }
                     for (const auto &[x, name] : {std::pair{20.f, "Defaults"}, std::pair{controls_width - 230, "Done"}}) {
                         p.box(x, controls_height - 60, x + 210, controls_height - 16, 10, rgb(0x2c3542));

@@ -72,7 +72,7 @@ class Layout {
 public:
     Panel panels[panel_count] = {
         {"self", 0, -27, 1.5f, 22}, {"party", 29, -9, 1.5f, 23}, {"target", 0, 21, 2.2f, 19},
-        {"chat", -28, -14, 1.5f, 25}, {"alliance", 50, -9, 1.6f, 21}, {"controls", 0, -4, 1.3f, 48}};
+        {"chat", -28, -14, 1.5f, 25}, {"alliance", 50, -9, 1.6f, 21}, {"controls", 0, -4, 1.3f, 58}};
     Layout() { reset(); }
     void reset() {
         for (auto &p : panels) {

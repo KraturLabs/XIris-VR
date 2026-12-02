@@ -217,6 +217,7 @@ void Xr::use_controls(int profile) {
     std::printf("controls: %s, %s\n", profiles[profile].label, own ? "the player's own (vr-controls file)" : "as they start");
 }
 void Xr::make_input() {
+    controls_.game_names(game_pad_layout().c_str());
     XrActionSetCreateInfo set{XR_TYPE_ACTION_SET_CREATE_INFO};
     strcpy_s(set.actionSetName, "controls"); strcpy_s(set.localizedActionSetName, "Controllers (set in the headset: Controls panel)");
     xr_check(xrCreateActionSet(instance_, &set, &actions_), "controller actions");

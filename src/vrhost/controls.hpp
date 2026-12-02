@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 
@@ -17,10 +18,48 @@ enum Target : uint8_t { None, PadA, PadB, PadX, PadY, PadLB, PadRB, PadLT, PadRT
 inline constexpr const char *target_names[target_count] = {"none", "a", "b", "x", "y", "lb", "rb", "lt", "rt", "back", "start", "ls", "rs",
     "dpad-up", "dpad-down", "dpad-left", "dpad-right", "left-stick", "right-stick", "show-hide", "recenter", "shift"};
 inline constexpr const char *target_labels[target_count] = {"", "A", "B", "X", "Y", "LB", "RB", "LT", "RT", "Back", "Start",
-    "LS (stick click)", "RS (stick click)", "D-pad up", "D-pad down", "D-pad left", "D-pad right", "Left stick", "Right stick",
-    "Show or hide panels", "Recenter", "Shift"};
+    "LS", "RS", "D-pad up", "D-pad down", "D-pad left", "D-pad right", "Left stick", "Right stick",
+    "Show or hide panels", "Recenter", "Shift (modifier)"};
 inline constexpr uint16_t target_bits[target_count] = {0, 0x1000, 0x2000, 0x4000, 0x8000, 0x100, 0x200, 0, 0, 0x20, 0x10, 0x40, 0x80, 1, 2, 4, 8};   // XInput's
 inline bool is_stick(int t) { return t == LeftStick || t == RightStick; }
+
+// What the game does with each pad button: its gamepad settings (padsin000, XInput mode), a game action a slot holding the
+// button's number (docs.ashitaxi.com, "Configurations": the slots and XInput's numbers; 32/33 the left stick's axes, 35/36
+// the right's, negative: reversed). The same as the FFXI Config tool's XInput layout by default.
+inline constexpr const char default_pad_layout[] = "8,9,13,12,10,0,1,3,2,15,-1,-1,14,-33,-33,32,32,-36,-36,35,35,6,7,5,4,11,-1";
+inline void game_actions(const char *padsin, std::string (&names)[target_count]) {
+    static constexpr const char *slots[] = {"Auto-run", "Macros (Ctrl)", "1st/3rd person", "Macros (Alt)", "Heal, lock target", "Cancel",
+        "Main menu", "Confirm", "Active window", "Hide windows", "Menu with stick", "Camera with stick", "Logout", "Move", "Move", "Move",
+        "Move", "Camera", "Camera", "Camera", "Camera", "Menu/target up", "Menu/target down", "Menu/target left", "Menu/target right",
+        "Screenshot", "Switch stick use"};
+    static constexpr Target buttons[16] = {PadB, PadX, PadY, PadA, DpadRight, DpadLeft, DpadUp, DpadDown, PadLB, PadLT, PadLS, PadRB, PadRT, PadRS, PadStart, PadBack};
+    for (auto &n : names) n.clear();
+    const char *at = padsin;
+    for (const char *slot : slots) {
+        if (!at || !*at) break;
+        const int v = std::atoi(at), a = std::abs(v);
+        const Target t = v >= 0 && v < 16 ? buttons[v] : a == 32 || a == 33 ? LeftStick : a == 35 || a == 36 ? RightStick : None;
+        if (t != None && names[t].find(slot) == std::string::npos) names[t] += (names[t].empty() ? "" : " / ") + std::string(slot);
+        at = std::strchr(at, ',');
+        if (at) ++at;
+    }
+}
+// The game's gamepad settings as the FFXI Config tool keeps them in the registry, in XInput mode (padmode000's sixth
+// flag); else the usual ones.
+// shortcut: under Ashita the launch profile's padsin000 is the game's and is not read here; read it in the game (XIris) if
+// the names come out wrong there.
+inline std::string game_pad_layout() {
+    for (const char *region : {"PlayOnlineUS", "PlayOnline", "PlayOnlineEU"}) {
+        const std::string key = std::string("SOFTWARE\\WOW6432Node\\") + region + "\\SquareEnix\\FinalFantasyXI";
+        char mode[64]{}, sin[512]{};
+        DWORD m = sizeof mode, s = sizeof sin;
+        if (RegGetValueA(HKEY_LOCAL_MACHINE, key.c_str(), "padmode000", RRF_RT_REG_SZ, nullptr, mode, &m) ||
+            RegGetValueA(HKEY_LOCAL_MACHINE, key.c_str(), "padsin000", RRF_RT_REG_SZ, nullptr, sin, &s)) continue;
+        const char *xinput = std::strrchr(mode, ',');
+        if (xinput && !std::strcmp(xinput, ",1") && std::strchr(sin, ',')) return sin;
+    }
+    return default_pad_layout;
+}
 
 // A hand's controls. A stick or trackpad moves a stick; clicked, where it is held says which control the click is (the
 // middle, or an edge: up, down, left, right, in that order after it). A stick pushed to an edge can be a button too.
@@ -78,16 +117,32 @@ inline bool has(const Profile &p, int hand, int c) {
     default: return c < Trackpad ? (c < StickClick ? p.stick : p.stick_click) : (c == Trackpad ? p.pad : p.pad_click);
     }
 }
+// What a controller has, for the panel: a paragraph a line.
+inline std::string about(const Profile &p) {
+    std::string s = p.grip ? "Trigger and grip, on each hand.\n" : "Trigger, on each hand.\n";
+    if (p.lower[0] && p.lower[1] && !std::strcmp(p.lower_label[0], p.lower_label[1]))
+        s += std::string(p.lower_label[0]) + " and " + p.upper_label[0] + ", on each hand.\n";
+    else if (p.lower[0] && p.lower[1])
+        s += std::string(p.lower_label[0]) + " and " + p.upper_label[0] + " on the left, " + p.lower_label[1] + " and " + p.upper_label[1] + " on the right.\n";
+    if (p.menu[0]) s += p.menu[1] ? "Menu, on each hand.\n" : "Menu, on the left hand.\n";
+    if (p.stick) s += "Stick: push it to walk or turn. Click it straight in, or hold it up, down, left or right and click: five clicks "
+                      "of their own. Pushed to an edge without a click, it can be a button too.\n";
+    if (p.pad) s += "Trackpad: press it in the middle, or near its top, bottom, left or right edge: five presses of their own. Touched, "
+                    "it can steer like a stick.\n";
+    return s + "Shift is a modifier: hold the control you give it, and any other control can do a second action while it is held.";
+}
 
-// The Controls panel, in its own units: a title and a line, a row a target in two columns, then its two buttons.
-inline constexpr float controls_width = 1000, controls_height = 620, controls_top = 96, controls_row = 40, controls_column = 480;
+// The Controls panel, in its own units: a title and a line, a row a target in two columns, what the controller has to
+// their right, then its two buttons.
+inline constexpr float controls_width = 1420, controls_height = 640, controls_top = 96, controls_row = 40, controls_column = 520,
+    controls_about = 20 + 2 * controls_column + 30;
 inline constexpr int controls_rows = 11;
 inline void controls_row_at(int target, float &x, float &y) {
     x = 20 + float((target - 1) / controls_rows) * controls_column; y = controls_top + float((target - 1) % controls_rows) * controls_row;
 }
 struct ControlsHit { enum Kind { Nothing, Row, Clear, Defaults, Done } kind = Nothing; int target = 0; };
 inline ControlsHit controls_hit(float x, float y) {
-    if (y >= controls_height - 64) return {x < 250 ? ControlsHit::Defaults : x > controls_width - 250 ? ControlsHit::Done : ControlsHit::Nothing};
+    if (y >= controls_height - 64) return {x < 240 ? ControlsHit::Defaults : x > controls_width - 240 ? ControlsHit::Done : ControlsHit::Nothing};
     for (int t = 1; t < target_count; ++t) {
         float rx, ry; controls_row_at(t, rx, ry);
         if (x >= rx && x < rx + controls_column && y >= ry && y < ry + controls_row) return {x >= rx + controls_column - 48 ? ControlsHit::Clear : ControlsHit::Row, t};
@@ -106,11 +161,15 @@ public:
         float stick[2]{}, pad[2]{};
     };
     struct Out { vr::Pad pad{}; bool toggle = false, recenter = false; };
-    // The panel: each target's controls, the controller, a line on what happens now.
-    struct View { std::string controller, note; int listening = -1; std::string rows[target_count]; };
+    // The panel: each target's controls and what it does in the game, the controller and what it has, a line on what
+    // happens now.
+    struct View { std::string controller, about, note; int listening = -1; std::string rows[target_count], games[target_count]; };
     static constexpr float hold_seconds = 1.5f, listen_seconds = 8;
 
-    Controls() { clear(); }
+    Controls() { clear(); game_actions(default_pad_layout, games_); }
+    // What the pad buttons do in the game: its gamepad settings (padsin000).
+    void game_names(const char *padsin) { game_actions(padsin, games_); ++revision_; }
+    std::string name(int t) const { return games_[t].empty() ? target_labels[t] : games_[t] + " (" + target_labels[t] + ")"; }
     int profile() const { return profile_; }
     bool open() const { return open_; }
     bool listening() const { return listening_ >= 0; }
@@ -218,7 +277,7 @@ public:
         else if (hit.kind == ControlsHit::Clear && hit.target == ShowHide) note_ = "Show or hide panels opens this panel: give it another control to move it.";
         else if (hit.kind == ControlsHit::Clear) {
             for (int shift = 0; shift < 2; ++shift) for (auto &hand : map_[shift]) for (Target &t : hand) if (t == hit.target) t = shift ? Unset : None;
-            changed = true; note_ = std::string(target_labels[hit.target]) + " has no control now.";
+            changed = true; note_ = name(hit.target) + " has no control now.";
         } else if (hit.kind == ControlsHit::Defaults && profile_ >= 0) { use(profile_, nullptr); show(true); changed = true; note_ = "Back to the controls it starts with."; }
         else if (hit.kind == ControlsHit::Done) show(false);
         else return;
@@ -228,11 +287,15 @@ public:
         View v;
         v.controller = profile_ >= 0 ? profiles[profile_].label : "No controllers seen yet";
         v.listening = listening_;
-        v.note = listening_ >= 0 ? std::string("Press, push or click what you want for ") + target_labels[listening_] +
-            (listening_ == Shift ? "" : is_stick(listening_) ? " (move a stick or the trackpad; hold Shift for the Shift set)" : " (hold Shift as well for the Shift set)") +
-            "  " + std::to_string(int(std::ceil(listen_left_))) :
+        v.note = listening_ == Shift ? "Press what you want for Shift: while you hold it, other controls do their Shift actions  " +
+                std::to_string(int(std::ceil(listen_left_))) :
+            listening_ >= 0 ? "Press, push or click what you want for " + name(listening_) +
+                (is_stick(listening_) ? " (move a stick or the trackpad; hold Shift for the Shift set)" : " (hold Shift as well for the Shift set)") +
+                "  " + std::to_string(int(std::ceil(listen_left_))) :
             !note_.empty() ? note_ : "Point at a row and pull the trigger, then use the control you want for it. Hold Show or hide panels to close.";
+        for (int t = 0; t < target_count; ++t) v.games[t] = games_[t];
         if (profile_ < 0) return v;
+        v.about = about(profiles[profile_]);
         for (int shift = 0; shift < 2; ++shift) for (int h = 0; h < 2; ++h) for (int c = 0; c < control_count; ++c) {
             const Target t = map_[shift][h][c];
             if (t == None || t == Unset || !has(profiles[profile_], h, c)) continue;
@@ -296,7 +359,7 @@ private:
         map_[layer][h][slot] = t;
         if (is_stick(t) && slot == Stick) for (int c = StickUp; c <= StickRight; ++c) map_[layer][h][c] = layer ? Unset : None;   // (it walks again)
         changed = true;
-        note_ = label(layer, h, slot) + " is now " + target_labels[t] + ".";
+        note_ = label(layer, h, slot) + " is now " + name(t) + ".";
     }
     int profile_ = -1, listening_ = -1;
     Target map_[2][2][control_count];   // [shift][hand][control]; in the Shift set, Unset: as without it
@@ -305,6 +368,6 @@ private:
     bool down_[2][source_count]{}, open_ = false, fired_ = false, recenter_ = false;
     float hold_ = 0, listen_left_ = 0;
     unsigned revision_ = 1;
-    std::string note_;
+    std::string note_, games_[target_count];
 };
 } // namespace xi12::vrhost

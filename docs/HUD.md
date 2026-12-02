@@ -25,21 +25,29 @@ Places and sizes are remembered in `%APPDATA%\XIris\vr-hud.txt`.
 ## Controllers
 
 The controllers are the game's gamepad. What a gamepad button does is the game's own gamepad setting, so the gamepad must be on
-there. A real gamepad keeps working.
+there. A real gamepad keeps working as it was: the controllers' presses are added to its own, and XIris VR never changes the
+game's gamepad settings.
 
 ### The Controls panel
 
 Which control of your controller is which gamepad button is yours to set, in the headset:
 
 1. **Hold** the control for *Show or hide panels* (at first the left stick pressed in) until the Controls panel opens in
-   front of you. It names the controller it sees and lists what each gamepad button, stick and headset action is on.
+   front of you. It names the controller it sees and lists each game action (*Confirm*, *Cancel*, *Main menu*...) with
+   the gamepad button that does it, and the controls that do it now. On the right: what that controller has, such as the
+   five clicks of a stick (straight in, or held up, down, left or right).
 2. **Point** at a row and pull the trigger. Then press the button, push the stick or click the stick or trackpad you want
    for it. A stick or trackpad clicked near an edge is its own control (*Left trackpad click up*), apart from one clicked in
    the middle.
-3. **Shift:** give *Shift* a control first. Then hold it while you answer a row, and that control does this only while
-   Shift is held (*Shift + Right stick up* for the D-pad, say). Without Shift it keeps doing what it did.
+3. **Shift** is a modifier, like a keyboard's: while it is held, any other control can do a second action. Give *Shift* a
+   control first. Then hold it while you answer a row, and that control does this only while Shift is held (*Shift +
+   Right stick up* for *Menu/target up*, say). Without Shift it keeps doing what it did.
 4. **×** clears a row, **Defaults** puts back the controls below, **Done** (or holding *Show or hide panels* again)
    closes it.
+
+The action names are the game's gamepad settings (the FFXI Config tool's, with XInput on), or the usual XInput layout's
+without them. Under Ashita a launch profile can give the game other settings, which the panel does not read: there, the
+gamepad button beside each name is the one that counts.
 
 Each kind of controller keeps its own: `%APPDATA%\XIris\vr-controls-index.txt` (`-touch`, `-vive`, `-wmr`, `-simple`).
 Delete the file for the controls below. *Show or hide panels* always keeps a control, since it opens the panel; *Recenter*

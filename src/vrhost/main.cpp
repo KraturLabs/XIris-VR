@@ -160,7 +160,7 @@ int wmain(int argc, wchar_t **argv) {
         vrhost::Layout layout; layout.load(options.hud_layout.c_str());
         vrhost::Hud hud; if (options.hud) hud.start();
         if (!options.controls.empty()) {   // (a check without a headset: the Controls panel open, for --hud-dump)
-            vrhost::Controls controls;
+            vrhost::Controls controls; controls.game_names(vrhost::game_pad_layout().c_str());
             for (int i = 0; i < vrhost::profile_count; ++i) if (options.controls == std::wstring(vrhost::profiles[i].file, vrhost::profiles[i].file + std::strlen(vrhost::profiles[i].file))) controls.use(i, nullptr);
             controls.show(true); controls.click(30, vrhost::controls_top + 10);   // (and asking for A)
             const auto view = controls.view(); hud.controls(&view);

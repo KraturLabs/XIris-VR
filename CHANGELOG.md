@@ -7,6 +7,12 @@
   controls the controller you hold has, splits a stick or trackpad click into its middle and four edges, and has a
   **Shift** button for a second set. Kept per kind of controller in `%APPDATA%\XIris\vr-controls-<kind>.txt`; the controls
   it starts with are as before ([docs](docs/HUD.md#controllers)).
+  - Its rows are the game's actions (*Confirm*, *Cancel*, *Main menu*...), each with the gamepad button that does it, as
+    the game's gamepad settings say.
+  - Beside them, what the controller has: a stick's five clicks (straight in, or held up, down, left or right), a
+    trackpad's five presses, and what Shift does (a modifier: while it is held, other controls do a second action).
+  - A real gamepad is not affected: the controllers' presses are added to its own, and the game's gamepad settings are
+    only read.
 - SteamVR now sees each physical control (trigger, grip, A or X, stick, trackpad...) instead of gamepad meanings: bindings
   changed for XIris VR in SteamVR before should be set back to its default.
 

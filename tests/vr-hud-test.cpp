@@ -98,7 +98,9 @@ static void mapping() {
     check(touch.listening() && touch.view().listening == PadA, "a row asks for its control");
     h[1].upper = true; step(touch, h); h[1].upper = false; step(touch, h);
     check(!touch.listening() && touch.at(0, 1, Upper) == PadA && touch.changed, "right B is A now");
+    check(touch.view().note == "Right B is now Confirm (A).", "named by what it does in the game");
     controls_row_at(Shift, x, y); touch.click(x + 40, y + 10);
+    check(touch.view().note.find("other controls do their Shift actions") != std::string::npos, "Shift says it is a modifier");
     h[0].grip = true; step(touch, h); h[0].grip = false; step(touch, h);
     check(touch.at(0, 0, Grip) == Shift, "the left grip is Shift");
     controls_row_at(DpadUp, x, y); touch.click(x + 40, y + 10);
@@ -140,9 +142,33 @@ static void mapping() {
     Controls::Hand r[2]; r[1].valid = true; r[1].lower = true;
     check(step(odd, r).recenter && !step(odd, r).recenter, "a control can recenter, once a press");
 }
+// The game's gamepad settings: a game action a slot, holding the number of the pad button that does it.
+static void game_names() {
+    std::string n[target_count];
+    game_actions(default_pad_layout, n);
+    check(n[PadA] == "Confirm" && n[PadB] == "Cancel" && n[PadX] == "Main menu" && n[PadY] == "Active window" && n[PadLB] == "Auto-run" &&
+        n[PadRB] == "Screenshot" && n[PadLT] == "Macros (Ctrl)" && n[PadRT] == "Macros (Alt)" && n[PadLS] == "Heal, lock target" &&
+        n[PadRS] == "1st/3rd person" && n[PadBack] == "Hide windows" && n[PadStart] == "Logout" && n[DpadUp] == "Menu/target up" &&
+        n[DpadRight] == "Menu/target right" && n[LeftStick] == "Move" && n[RightStick] == "Camera" && n[Shift].empty(), "the usual XInput layout");
+    game_actions("3,3,-1,-1,-1,0", n);
+    check(n[PadA] == "Auto-run / Macros (Ctrl)" && n[PadB] == "Cancel" && n[PadX].empty() && n[LeftStick].empty(), "a layout of the player's own");
+    game_actions("", n);
+    check(n[PadA].empty(), "none");
+    Controls c; c.use(0, nullptr);
+    check(c.view().games[PadA] == "Confirm" && c.name(PadA) == "Confirm (A)" && c.name(Recenter) == "Recenter", "the panel's names");
+    c.game_names("3,3,-1,-1,-1,0");
+    check(c.name(PadA) == "Auto-run / Macros (Ctrl) (A)", "named from the game's settings");
+    for (int i = 0; i < profile_count; ++i) {
+        const std::string a = about(profiles[i]);
+        check(a.find("Shift is a modifier") != std::string::npos && (a.find("Stick:") != std::string::npos) == (profiles[i].stick != nullptr) &&
+            (a.find("Trackpad:") != std::string::npos) == (profiles[i].pad != nullptr), (std::string(profiles[i].label) + ": what it has").c_str());
+    }
+    check(about(profiles[2]).find("X and Y on the left, A and B on the right") != std::string::npos, "Touch's face buttons");
+}
 int main() {
     bindings();
     mapping();
+    game_names();
     const Place a = around(30, 10, 2), id = a * back(a);
     check(near_(id.at, {}) && std::fabs(std::fabs(id.turn.w) - 1) < 1e-4f, "a place and its inverse");
     check(std::fabs(length(a.at) - 2) < 1e-4f && a.at.x > 0 && a.at.y > 0 && a.at.z < 0, "right, up, ahead");
