@@ -26,7 +26,7 @@ The download includes XIris, so it is all you need for both VR and regular monit
 XIris brings smoother movement at higher frame rates without changing game speed, sharper textures, visibility fixes and full-detail scenery into VR. Original FFXI lighting is the default; enhanced lighting is optional.
 
 - **Optional enhanced lighting:** Ray-traced sun and moon shadows, global illumination, dynamic lamp lighting, ambient occlusion and atmospheric effects are available in VR. Path tracing is also available on compatible hardware.
-- **VR DLSS and DLAA:** DLSS upscales the world for better performance; DLAA smooths edges at full resolution. VR has its own DLSS setting.
+- **VR upscaling with DLSS or FSR:** NVIDIA DLSS or AMD FSR upscales the world for better performance; DLAA or FSR's Native AA smooths edges at full resolution. FSR works on any graphics card. VR has its own upscaling mode; the upscaler is chosen on XIris's Upscaling tab.
 - **Spacewarp:** On by default, Spacewarp uses head tracking and the world's motion to fill in between rendered frames, keeping movement smoother even when the game runs below the headset's refresh rate. It works on any graphics card, with or without DLSS.
 - **Lens edge optimization:** Reduces ray-traced lighting detail near the lens edges to improve performance.
 - **Adjustable VR render scale:** Balance headset image resolution and performance independently of your monitor.
@@ -47,7 +47,7 @@ See [Settings](docs/SETTINGS.md) for details.
 - A VR headset with an OpenXR runtime that supports Direct3D 12, such as SteamVR.
 - A graphics card with Direct3D 12 view instancing and Shader Model 6.1. XIris checks both at startup, and `xiris.log` says if your card lacks them.
 
-**Tested so far:** SteamVR with Valve Index controllers, an NVIDIA RTX 5090, Ashita v4 and Windower 4. Other headsets, controllers and graphics cards have not yet been tested.
+**Tested so far:** SteamVR with Valve Index controllers, an NVIDIA RTX 5090, Ashita v4 and Windower 4. FSR in the headset has so far been checked only with a simulated headset. Other headsets, controllers and graphics cards have not yet been tested.
 
 ## Installation
 
@@ -56,7 +56,8 @@ See [Settings](docs/SETTINGS.md) for details.
 1. Close FFXI and extract the [release archive](https://github.com/KraturLabs/XIris-VR/releases).
 2. Copy everything at the top of the archive into the folder containing `pol.exe` or your usual game loader, such as
    `xiloader.exe`:
-   - XIris: `d3d8.dll`, `xiris-helper.exe`, `nvngx_dlss.dll`, `nvngx_dlssd.dll`, `nvngx_dlssg.dll`
+   - XIris: `d3d8.dll`, `xiris-helper.exe`, `nvngx_dlss.dll`, `nvngx_dlssd.dll`, `nvngx_dlssg.dll`,
+     `amd_fidelityfx_loader_dx12.dll`, `amd_fidelityfx_upscaler_dx12.dll`, `amd_fidelityfx_framegeneration_dx12.dll`
    - The DirectX Shader Compiler, which drawing for the headset needs: `dxcompiler.dll`, `dxil.dll`
    - The headset program: `xiris-vr-host.exe`, `openxr_loader.dll`, `Start-VR.ps1`
    - `xiris.ini`, which turns VR on. Without it, XIris plays flat.
@@ -84,4 +85,4 @@ XIris VR is developed by KraturLabs, together with Claude (Anthropic's AI model)
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party licenses and notices, including XIris's.
 
-XIris VR contains no game files and is not affiliated with Square Enix or NVIDIA. Check your server's rules before using it.
+XIris VR contains no game files and is not affiliated with Square Enix, NVIDIA or AMD. Check your server's rules before using it.

@@ -20,8 +20,8 @@ SPDX-License-Identifier: `GPL-3.0-or-later` (with the additional permissions bel
 They apply to every part of XIris VR that is under the GPL. Whoever conveys a modified version may remove them from their
 version, as section 7 allows.
 
-1. **XIris's permissions.** The additional permissions of XIris (`xiris/LICENSING.md`: NVIDIA DLSS; the game and the programs
-   it runs with) apply to XIris VR in the same words.
+1. **XIris's permissions.** The additional permissions of XIris (`xiris/LICENSING.md`: NVIDIA DLSS; AMD FidelityFX; the game and
+   the programs it runs with) apply to XIris VR in the same words.
 
 2. **OpenXR runtimes.** If you modify this Program, or any covered work, by linking or combining it with an OpenXR runtime
    (such as SteamVR's) and the libraries it loads, where these are not themselves based on the Program (each an "Independent

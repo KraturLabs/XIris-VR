@@ -1,5 +1,14 @@
 # Changes
 
+## 1.0.3
+
+- XIris 1.0.3 included: **AMD FSR** beside NVIDIA DLSS, on any graphics card, in the headset too: the VR tab's upscaling
+  mode is DLSS's or FSR's (Native AA in DLAA's place), as XIris's new **Upscaler** setting on its Upscaling tab (the DLSS
+  tab before) picks: Automatic (DLSS where it runs, else FSR), NVIDIA DLSS or AMD FSR. AMD FSR Frame Generation is XIris's,
+  flat only; in the headset Spacewarp fills in between frames as before.
+- The download has three more files, AMD's signed `amd_fidelityfx_loader_dx12.dll`, `amd_fidelityfx_upscaler_dx12.dll` and
+  `amd_fidelityfx_framegeneration_dx12.dll`: they go beside `d3d8.dll` with the others.
+
 ## 1.0.2
 
 - XIris 1.0.2 included: the settings panel's **Reset to Defaults** (every setting back to its start value at once; right-click

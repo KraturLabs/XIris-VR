@@ -29,8 +29,9 @@ when you play flat. `/xirisvr <key> <number>` still sets one directly. What you 
 `/xirisvr recenter` (or `/xiris recenter`, or the tab's Recentre button) moves the view to where you are, `/xirisvr restart`
 restarts the headset program and `/xirisvr save` saves.
 
-The same tab has the headset's DLSS mode, its lens edge and spacewarp. In the headset, the rows of the other tabs that do not
-apply there (flat's DLSS mode, vertical sync, frame generation) are greyed, with the reason on their line.
+The same tab has the headset's upscaling mode (DLSS's or FSR's, as the Upscaling tab's Upscaler picks), its lens edge and
+spacewarp. In the headset, the rows of the other tabs that do not apply there (flat's upscaling mode, vertical sync, frame
+generation) are greyed, with the reason on their line.
 
 ## The headset program
 
