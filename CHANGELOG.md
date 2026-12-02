@@ -1,5 +1,14 @@
 # Changes
 
+## 1.0.6
+
+- XIris 1.0.6 included:
+  - Fixed: the game could crash during a zone change, inside `FFXiMain.dll` (seen zoning into San d'Oria): XIris adds a
+    safety check missing from the game's own code (KraturLabs/XIris#1).
+  - Fixed: in Eastern Adoulin, the walls under the roofs and the winged statue turned black with Ambient Occlusion and
+    stayed grey or shaded without it: the zone's simplified stand-ins for far views are now left out of the ray-traced
+    light (KraturLabs/XIris#1).
+
 ## 1.0.5
 
 - XIris 1.0.5 included, with 1.0.4's changes:

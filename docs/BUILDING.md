@@ -18,7 +18,7 @@ program alone.
 ## Packaging
 
 ```powershell
-scripts\Package.ps1 -Version 1.0.5
+scripts\Package.ps1 -Version 1.0.6
 ```
 
 This makes the download in `build\package` from the last build and a clean checkout: XIris's own download, the headset
