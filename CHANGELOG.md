@@ -1,5 +1,20 @@
 # Changes
 
+## 1.0.5
+
+- XIris 1.0.5 included, with 1.0.4's changes:
+  - **Path tracing with FSR**, in the headset too, so on AMD and Intel graphics cards as well: XIris's own grain filter
+    removes path tracing's grain before FSR upscales (with DLSS, NVIDIA Ray Reconstruction as before). **AMD Ray
+    Regeneration** (off at first) lets AMD's own grain remover do it on Radeon RX 9000 cards and newer.
+  - Fixed: path tracing in the headset could crash the game at its first frame.
+  - **Multiboxing** for regular monitor play: several games started from one folder keep their own settings, saved per
+    character, and their own logs.
+  - Fixed: Nameplate 0.60 stopped at load with error -4 (KraturLabs/XIris#7); under Windower the game could crash inside
+    Windower's `Hook.dll` (KraturLabs/XIris#9); in a game started with the sun off, the lamps' settings did nothing.
+  - `xiris.log` names the XIris version, a helper from another version, and which thread crashed.
+- The download has one more AMD file, the signed `amd_fidelityfx_denoiser_dx12.dll`: it goes beside `d3d8.dll` with the
+  others.
+
 ## 1.0.3
 
 - XIris 1.0.3 included: **AMD FSR** beside NVIDIA DLSS, on any graphics card, in the headset too: the VR tab's upscaling

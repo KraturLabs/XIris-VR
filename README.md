@@ -25,7 +25,7 @@ The download includes XIris, so it is all you need for both VR and regular monit
 
 XIris brings smoother movement at higher frame rates without changing game speed, sharper textures, visibility fixes and full-detail scenery into VR. Original FFXI lighting is the default; enhanced lighting is optional.
 
-- **Optional enhanced lighting:** Ray-traced sun and moon shadows, global illumination, dynamic lamp lighting, ambient occlusion and atmospheric effects are available in VR. Path tracing is also available on compatible hardware.
+- **Optional enhanced lighting:** Ray-traced sun and moon shadows, global illumination, dynamic lamp lighting, ambient occlusion and atmospheric effects are available in VR. Path tracing is also available, with either DLSS or FSR, on graphics cards with ray tracing.
 - **VR upscaling with DLSS or FSR:** NVIDIA DLSS or AMD FSR upscales the world for better performance; DLAA or FSR's Native AA smooths edges at full resolution. FSR works on any graphics card. VR has its own upscaling mode; the upscaler is chosen on XIris's Upscaling tab.
 - **Spacewarp:** On by default, Spacewarp uses head tracking and the world's motion to fill in between rendered frames, keeping movement smoother even when the game runs below the headset's refresh rate. It works on any graphics card, with or without DLSS.
 - **Lens edge optimization:** Reduces ray-traced lighting detail near the lens edges to improve performance.
@@ -57,7 +57,8 @@ See [Settings](docs/SETTINGS.md) for details.
 2. Copy everything at the top of the archive into the folder containing `pol.exe` or your usual game loader, such as
    `xiloader.exe`:
    - XIris: `d3d8.dll`, `xiris-helper.exe`, `nvngx_dlss.dll`, `nvngx_dlssd.dll`, `nvngx_dlssg.dll`,
-     `amd_fidelityfx_loader_dx12.dll`, `amd_fidelityfx_upscaler_dx12.dll`, `amd_fidelityfx_framegeneration_dx12.dll`
+     `amd_fidelityfx_loader_dx12.dll`, `amd_fidelityfx_upscaler_dx12.dll`, `amd_fidelityfx_framegeneration_dx12.dll`,
+     `amd_fidelityfx_denoiser_dx12.dll`
    - The DirectX Shader Compiler, which drawing for the headset needs: `dxcompiler.dll`, `dxil.dll`
    - The headset program: `xiris-vr-host.exe`, `openxr_loader.dll`, `Start-VR.ps1`
    - `xiris.ini`, which turns VR on. Without it, XIris plays flat.
