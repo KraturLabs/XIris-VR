@@ -130,13 +130,13 @@ inline std::string about(const Profile &p) {
     if (p.stick) s += "# Thumbstick\n- Analog movement\n- Click\n- Pushed to a side, with Shift held\n";
     if (p.pad) s += "# Trackpad\n- Analog movement, touched\n- Center click\n- Top, bottom, left and right clicks\n";
     const std::string b = p.lower[1] ? p.lower_label[1] : "Menu";
-    return s + "# Shift modifier\nGive a control Shift for a second set: while it is held, every other control does its Shift action.\n"
-        "For example, " + b + " could Confirm, while Shift + " + b + " opens the Main menu.";
+    return s + "# Shift modifier\nAssign a control as Shift to unlock a second set of bindings. Hold Shift while using another control to "
+        "activate its secondary binding.\nFor example, " + b + " could confirm a selection, while Shift + " + b + " could open the main menu.";
 }
 
 // The Controls panel, in its own units: a title and a line, a row a target in two columns, what the controller has to
 // their right, then its two buttons.
-inline constexpr float controls_width = 1420, controls_height = 640, controls_top = 96, controls_row = 40, controls_column = 520,
+inline constexpr float controls_width = 1420, controls_height = 680, controls_top = 96, controls_row = 40, controls_column = 520,
     controls_about = 20 + 2 * controls_column + 30;
 inline constexpr int controls_rows = 11;
 inline void controls_row_at(int target, float &x, float &y) {
