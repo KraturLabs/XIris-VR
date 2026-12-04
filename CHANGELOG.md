@@ -1,5 +1,26 @@
 # Changes
 
+## Next
+
+- **Controls panel:** set which control of your controller is which gamepad button, stick, *Show or hide panels* or
+  *Recenter*, in the headset. Hold *Show or hide panels* (at first the left stick pressed in) to open it. It shows only the
+  controls the controller you hold has, splits a trackpad press into its middle and four edges, and has a **Shift**
+  button for a second set (on Touch controllers, the left menu button at first). Kept per kind of controller in `%APPDATA%\XIris\vr-controls-<kind>.txt`; the controls
+  it starts with are as before ([docs](docs/HUD.md#controllers)).
+  - Its rows are the game's actions (*Confirm*, *Cancel*, *Main menu*...), each with the gamepad button that does it, as
+    the game's gamepad settings say.
+  - Beside them, the controls the controller has, and what Shift does (a modifier: while it is held, other controls do a
+    second action). With Shift held, a stick pushed up, down, left or right is a button too; without it, a stick always
+    walks or turns the camera.
+  - Touch controllers: the D-pad is Shift + the right stick, Start and Back are Shift + A and B (they were stick clicks
+    with the stick pushed aside, which also moved you).
+  - Until the Controls panel has been opened once with a kind of controller, a glowing card above the hand says which
+    control opens it.
+  - A real gamepad is not affected: the controllers' presses are added to its own, and the game's gamepad settings are
+    only read.
+- SteamVR now sees each physical control (trigger, grip, A or X, stick, trackpad...) instead of gamepad meanings: bindings
+  changed for XIris VR in SteamVR before should be set back to its default.
+
 ## 1.0.6
 
 - XIris 1.0.6 included:
