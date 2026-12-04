@@ -1,0 +1,99 @@
+name: Something is wrong
+description: A crash, a wrong picture in the headset, controllers that do not work, or something that stopped working.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting. The log is what lets us find the cause: `xiris.log` sits beside `d3d8.dll` in your game folder.
+        Please attach it as it is after the fault happened, before starting the game again.
+  - type: input
+    id: version
+    attributes:
+      label: XIris VR version
+      description: The release you downloaded.
+      placeholder: "1.0.6"
+    validations:
+      required: true
+  - type: input
+    id: headset
+    attributes:
+      label: Headset and controllers
+      placeholder: "Valve Index with Index controllers, Quest 3 with Touch controllers ..."
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: OpenXR runtime
+      description: The program that drives the headset.
+      placeholder: "SteamVR, Virtual Desktop, Meta Quest Link ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: launcher
+    attributes:
+      label: How you start the game
+      options:
+        - Ashita 4
+        - Windower 4
+        - Something else (say which below)
+    validations:
+      required: true
+  - type: input
+    id: server
+    attributes:
+      label: Where you play
+      description: Retail, or the name of the private server.
+    validations:
+      required: true
+  - type: input
+    id: card
+    attributes:
+      label: Graphics card
+      placeholder: "RTX 4070, RX 9070, Arc B580 ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: monitor
+    attributes:
+      label: Does it also happen on the monitor, without the headset program?
+      options:
+        - "No, only in the headset"
+        - "Yes"
+        - Not tried
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, what you expected, and where in the game.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen again
+      description: If you know.
+  - type: upload
+    id: log
+    attributes:
+      label: xiris.log
+      description: From beside d3d8.dll. Zip it if it is large. A crash also leaves xiris-helper.log there; add it if it exists.
+    validations:
+      required: true
+      accept: ".log,.txt,.zip"
+  - type: upload
+    id: hostlog
+    attributes:
+      label: The headset program's log
+      description: What its window showed (a picture or the copied text), or, when started with Start-VR.ps1, the newest file in %LOCALAPPDATA%\XIris\vr-logs.
+    validations:
+      required: false
+  - type: upload
+    id: pictures
+    attributes:
+      label: Pictures or a clip
+    validations:
+      required: false

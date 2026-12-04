@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A fault that also happens on the monitor, without a headset
+    url: https://github.com/KraturLabs/XIris/issues/new/choose
+    about: That belongs to XIris itself. Please report it there.
+  - name: A question, or pictures to show
+    url: https://github.com/KraturLabs/XIris-VR/discussions
+    about: Ask how something works or share how you play. Issues are for faults and ideas.

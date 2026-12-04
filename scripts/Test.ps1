@@ -13,6 +13,8 @@ try {
     $ErrorActionPreference = 'Continue'   # a test's own error output is its report, not ours
     foreach ($run in @(, @('build\vr-host\RelWithDebInfo\vr-hud-tests.exe')), @(, @($luajit, 'tests\vrhud-addon-test.lua'))) {
         $command = @($run[0])
+        # (without this, a missing LuaJIT printed an error and still counted as passed)
+        if (-not (Test-Path -LiteralPath $command[0])) { ++$failed; Write-Host "COULD NOT RUN: missing $($command[0])" -ForegroundColor Red; continue }
         $out = & $command[0] @($command | Select-Object -Skip 1) 2>&1 | ForEach-Object { "$_" }
         if ($LASTEXITCODE) { ++$failed; Write-Host "FAILED $command" -ForegroundColor Red; $out | Select-Object -Last 15 }
         else { Write-Host ("passed {0}" -f ($out | Select-Object -Last 1)) }
