@@ -1,0 +1,36 @@
+name: Tests
+
+# Builds the headset program and runs the offline tests on every pull request and on every change to main.
+# GitHub's machine has no headset and no game: what is seen in a headset is checked on a developer's PC.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline-tests:
+    name: Offline tests
+    runs-on: windows-2022   # Visual Studio 2022, which scripts\Build.ps1 builds with
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true   # the xiris folder, at the pinned version
+      - name: LuaJIT, which the add-on's test runs in
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/LuaJIT/LuaJIT.git "$env:RUNNER_TEMP\luajit"
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" && cd /d `"$env:RUNNER_TEMP\luajit\src`" && msvcbuild.bat"
+          if (-not (Test-Path "$env:RUNNER_TEMP\luajit\src\luajit.exe")) { throw 'LuaJIT did not build' }
+          "$env:RUNNER_TEMP\luajit\src" >> $env:GITHUB_PATH
+      - name: Build the headset program and run the offline tests
+        shell: pwsh
+        run: scripts\Test.ps1

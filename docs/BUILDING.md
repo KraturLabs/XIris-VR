@@ -26,7 +26,9 @@ program, the DirectX Shader Compiler from the Windows SDK and `xiris.ini` with V
 
 ## Tests
 
-`scripts\Test.ps1` builds the headset program and runs its offline tests.
+`scripts\Test.ps1` builds the headset program and runs its offline tests. The add-on's test needs LuaJIT (`luajit.exe` on the
+PATH, or in `%LOCALAPPDATA%\Programs\LuaJIT\bin`). GitHub runs the script on every pull request
+(`.github\workflows\tests.yml`); its machine has no headset and no game.
 
 | Path | What |
 |---|---|
