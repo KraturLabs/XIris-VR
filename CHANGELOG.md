@@ -1,5 +1,12 @@
 # Changes
 
+## Next
+
+- XIris 1.0.12 included (was 1.0.6): see XIris's `CHANGELOG.md` for 1.0.7 to 1.0.12. Among them: one settings panel
+  drawn by the renderer (with its VR tab), cel shading (flat screen only), shadow maps as an alternative to ray-traced
+  sun and moon shadows, and a tidier download: `xiris-helper.exe` and NVIDIA's and AMD's DLLs now go in an `xiris`
+  folder beside `d3d8.dll`.
+
 ## 1.0.6
 
 - XIris 1.0.6 included:

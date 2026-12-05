@@ -2,6 +2,7 @@
 param(
     [Parameter(Mandatory)][string]$Version,
     [string]$Config = 'RelWithDebInfo',
+    [string]$ShaderCache,   # XIris's -ShaderCache (a shader-cache.bin filled by playing this build); needed only when XIris's package is made here
     [string]$XIris   # another checkout of XIris at the commit the xiris folder holds, whose build to use (the xiris folder's by default)
 )
 # Makes the download, build\package\XIris-VR-<Version>.zip, from scripts\Build.ps1's result: XIris's own download (its
@@ -19,7 +20,10 @@ $zip = "$out.zip"
 if (Test-Path $out) { throw "$out is already there" }
 if (Test-Path $zip) { throw "$zip is already there" }
 $base = Join-Path $XIris "build\package\XIris-$Version"
-if (-not (Test-Path $base)) { & (Join-Path $XIris 'scripts\Package.ps1') -Version $Version -Config $Config | Out-Null }
+if (-not (Test-Path $base)) {
+    if (-not $ShaderCache) { throw "XIris's package $base is not made yet: give -ShaderCache (XIris's Package.ps1 needs it)" }
+    & (Join-Path $XIris 'scripts\Package.ps1') -Version $Version -ShaderCache $ShaderCache -Config $Config | Out-Null
+}
 if ((Get-FileHash "$base\d3d8.dll").Hash -ne (Get-FileHash (Join-Path $XIris "build\renderer\$Config\d3d8.dll")).Hash) {
     throw "XIris's package $base is not its last build: remove it and make this package again"
 }

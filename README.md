@@ -56,9 +56,8 @@ See [Settings](docs/SETTINGS.md) for details.
 1. Close FFXI and extract the [release archive](https://github.com/KraturLabs/XIris-VR/releases).
 2. Copy everything at the top of the archive into the folder containing `pol.exe` or your usual game loader, such as
    `xiloader.exe`:
-   - XIris: `d3d8.dll`, `xiris-helper.exe`, `nvngx_dlss.dll`, `nvngx_dlssd.dll`, `nvngx_dlssg.dll`,
-     `amd_fidelityfx_loader_dx12.dll`, `amd_fidelityfx_upscaler_dx12.dll`, `amd_fidelityfx_framegeneration_dx12.dll`,
-     `amd_fidelityfx_denoiser_dx12.dll`
+   - XIris: `d3d8.dll`, `shader-cache.bin`, and the `xiris` folder (`xiris-helper.exe`, NVIDIA's and AMD's DLLs, the
+     panel's languages)
    - The DirectX Shader Compiler, which drawing for the headset needs: `dxcompiler.dll`, `dxil.dll`
    - The headset program: `xiris-vr-host.exe`, `openxr_loader.dll`, `Start-VR.ps1`
    - `xiris.ini`, which turns VR on. Without it, XIris plays flat.
