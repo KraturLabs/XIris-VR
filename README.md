@@ -43,7 +43,7 @@ See [Settings](docs/SETTINGS.md) for details.
 
 ## Requirements
 
-- All [XIris requirements](https://github.com/KraturLabs/XIris#requirements), including Windows 11 and Ashita v4 or Windower 4.
+- All [XIris requirements](https://github.com/KraturLabs/XIris#requirements), including Windows 10 or 11 (Windows 10 has not been tested) and Ashita v4 or Windower 4.
 - A VR headset with an OpenXR runtime that supports Direct3D 12, such as SteamVR.
 - A graphics card with Direct3D 12 view instancing and Shader Model 6.1. XIris checks both at startup, and `xiris.log` says if your card lacks them.
 
