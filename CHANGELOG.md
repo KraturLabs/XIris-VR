@@ -1,11 +1,26 @@
 # Changes
 
-## Next
+## 1.0.7
 
-- XIris 1.0.12 included (was 1.0.6): see XIris's `CHANGELOG.md` for 1.0.7 to 1.0.12. Among them: one settings panel
-  drawn by the renderer (with its VR tab), cel shading (flat screen only), shadow maps as an alternative to ray-traced
-  sun and moon shadows, and a tidier download: `xiris-helper.exe` and NVIDIA's and AMD's DLLs now go in an `xiris`
-  folder beside `d3d8.dll`.
+- **XIris 1.0.15 included** (was 1.0.6): see XIris's `CHANGELOG.md` for 1.0.7 to 1.0.15. Among them: one settings
+  panel drawn by the renderer (with its VR tab), shadow maps as an alternative to ray-traced sun and moon shadows, Cave
+  Brightness, path tracing in caves with shaded corners, Effect Lighting (light from spells, abilities, weapon glows
+  and crafting), reflections by material for scenery and characters, and Water (Trial), off at first on the
+  Experimental tab. On the flat screen only: cel shading, DLSS 5 (Trial) and frame generation (the headset has
+  Spacewarp).
+- **Run One Frame Ahead** (VR tab, on at first): the game may start the next frame while the graphics card still draws
+  this one. More frames (8 to 15 % in our tests), each shown one frame later. Switch it off if you feel the delay.
+- **Zoom Moves You Closer** (VR tab, on at first): Page Up and Page Down now move your eyes toward your character.
+  Before, zooming did nothing in the headset.
+- Fixed: with Spacewarp on, a headset whose extra pictures could not be made went blank, and turning Spacewarp off did
+  not bring the picture back until XIris VR was restarted. It now comes back. A headset picture that cannot be made is
+  no longer tried again 90 times a second.
+- Fixed: a spell's light was blocked by its own caster's body in the headset, so the ground at the caster's feet stayed
+  dark. It now passes, as on a monitor.
+- Fixed: about twice an hour one frame dropped to the flat picture, and the controllers let go for that moment.
+- **The download is tidier:** `xiris-helper.exe`, NVIDIA's and AMD's DLLs and the shader cache now go in an `xiris`
+  folder beside `d3d8.dll`, and XIris keeps its own files there. Your headset settings (`vr-settings.ini`) move to
+  `xiris\settings\` by themselves at the first start.
 
 ## 1.0.6
 
