@@ -12,8 +12,8 @@ the world, and `native.vr_ui = 0` the interface panel.
 ## In the game
 
 The VR tab of XIris's own panel holds every headset setting: `/xiris vr` or `/xirisvr` opens it there. The tab is shown, greyed,
-when you play flat. `/xirisvr <key> <number>` still sets one directly. What you change is saved in `vr-settings.ini` beside
-`d3d8.dll`.
+when you play flat. `/xirisvr <key> <number>` still sets one directly. What you change is saved in `vr-settings.ini` in
+`xiris\settings` beside `d3d8.dll`.
 
 | Key | Range | |
 |---|---|---|
