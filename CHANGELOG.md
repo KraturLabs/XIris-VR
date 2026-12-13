@@ -1,5 +1,18 @@
 # Changes
 
+## 1.0.8
+
+- **XIris 1.0.16 included** (was 1.0.15): see XIris's `CHANGELOG.md` for 1.0.16. Among it: the game no longer freezes
+  when Tab moves between two targets standing on exactly the same spot (Dynamis statue pops, Home Point crystals);
+  Reflection Strength, Surface Roughness, Reflections by Surface and Water Reflections under Ray Tracing; metal, ice,
+  ceramic and polished palace floors that reflect sharply; light from job emotes; and a line in `xiris.log` saying
+  where the game is stuck when it freezes.
+- On the flat screen only, not in the headset: outlines that plugins ask for, and the new way full-screen flashes (such
+  as the Magian Moogle's) are drawn.
+- The settings panel's last line names the XIris inside (1.0.16). XIris's new update note does not ask GitHub in XIris
+  VR's download: it would point to XIris's download, not XIris VR's.
+- The headset program has not changed.
+
 ## 1.0.7
 
 - **XIris 1.0.15 included** (was 1.0.6): see XIris's `CHANGELOG.md` for 1.0.7 to 1.0.15. Among them: one settings
