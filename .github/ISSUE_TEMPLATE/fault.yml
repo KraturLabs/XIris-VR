@@ -12,7 +12,7 @@ body:
     attributes:
       label: XIris VR version
       description: The release you downloaded.
-      placeholder: "1.0.8"
+      placeholder: "1.0.9"
     validations:
       required: true
   - type: input
