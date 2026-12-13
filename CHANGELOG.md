@@ -1,5 +1,15 @@
 # Changes
 
+## 1.0.9
+
+- **XIris 1.0.17 included** (was 1.0.16): see XIris's `CHANGELOG.md` for 1.0.17. Among it: Ray Tracing with
+  reflections no longer switches itself off on some graphics cards; Draw Distance on the Display tab (the zone's land
+  out to 2,000 units, with Distant Fog and Distant Lighting); Background FPS at 5 and 10 FPS; video memory given back
+  when frame generation or Material Maps are turned off; and a more detailed freeze record in `xiris.log`.
+- Material Maps: both eyes now take a newly loaded map in the same frame, from one shared budget.
+- The settings panel's last line names the XIris inside (1.0.17).
+- The headset program has not changed.
+
 ## 1.0.8
 
 - **XIris 1.0.16 included** (was 1.0.15): see XIris's `CHANGELOG.md` for 1.0.16. Among it: the game no longer freezes
