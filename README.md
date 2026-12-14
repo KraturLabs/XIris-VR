@@ -1,5 +1,7 @@
 # XIris VR
 
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/BWa8JWFbDD)
+
 **Play Final Fantasy XI in virtual reality, powered by XIris.**
 
 XIris VR renders FFXI separately for each eye, with head tracking, so you can explore Vana'diel in full stereoscopic 3D rather than on a virtual screen. It runs on [XIris](https://github.com/KraturLabs/XIris), the modern Direct3D 12 graphics engine for FFXI.
