@@ -28,7 +28,7 @@ The download includes XIris, so it is all you need for both VR and regular monit
 XIris brings smoother movement at higher frame rates without changing game speed, sharper textures, visibility fixes and full-detail scenery into VR. Original FFXI lighting is the default; enhanced lighting is optional.
 
 - **Optional enhanced lighting:** Ray-traced sun and moon shadows, global illumination, dynamic lamp lighting, ambient occlusion and atmospheric effects are available in VR. Path tracing is also available, with either DLSS or FSR, on graphics cards with ray tracing.
-- **VR upscaling with DLSS or FSR:** NVIDIA DLSS or AMD FSR upscales the world for better performance; DLAA or FSR's Native AA smooths edges at full resolution. FSR works on any graphics card. VR has its own upscaling mode; the upscaler is chosen on XIris's Upscaling tab.
+- **VR upscaling with DLSS or FSR:** NVIDIA DLSS or AMD FSR upscales the world for better performance; DLAA or FSR's Native AA smooths edges at full resolution. FSR works on any graphics card. VR has its own upscaling mode; the upscaler is chosen on the settings panel's Image Quality page.
 - **Spacewarp:** On by default, Spacewarp uses head tracking and the world's motion to fill in between rendered frames, keeping movement smoother even when the game runs below the headset's refresh rate. It works on any graphics card, with or without DLSS.
 - **Lens edge optimization:** Reduces ray-traced lighting detail near the lens edges to improve performance.
 - **Adjustable VR render scale:** Balance headset image resolution and performance independently of your monitor.
@@ -37,7 +37,7 @@ See the [XIris README](https://github.com/KraturLabs/XIris) for the renderer's f
 
 ## In-game settings
 
-Open the **VR tab** of the XIris settings addon with `/xiris vr` in Ashita or `//xiris vr` in Windower. `/xirisvr` is also a shortcut.
+Open the **VR page** of XIris's settings panel with `/xiris vr` in Ashita or `//xiris vr` in Windower. `/xirisvr` is also a shortcut.
 
 All VR options are available here and saved between sessions. Menu resolution changes apply on the next launch if your launch profile supports them.
 

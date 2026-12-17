@@ -11,9 +11,9 @@ the world, and `native.vr_ui = 0` the interface panel.
 
 ## In the game
 
-The VR tab of XIris's own panel holds every headset setting: `/xiris vr` or `/xirisvr` opens it there. The tab is shown, greyed,
-when you play flat. `/xirisvr <key> <number>` still sets one directly. What you change is saved in `vr-settings.ini` in
-`xiris\settings` beside `d3d8.dll`.
+The VR page of XIris's settings panel holds every headset setting: `/xiris vr` or `/xirisvr` opens it there. The panel has it
+only where `xiris.ini` turns VR on. `/xirisvr <key> <number>` still sets one directly. What you change is saved in
+`vr-settings.ini` in `xiris\settings` beside `d3d8.dll`.
 
 | Key | Range | |
 |---|---|---|
@@ -26,12 +26,12 @@ when you play flat. `/xirisvr <key> <number>` still sets one directly. What you 
 | `scale` | 0.25 to 1.5 | Eye picture size; `/xirisvr restart` applies it |
 | `menu_width`, `menu_height` | 640 to 7680, 480 to 4320 | The menu's size. Saved here, but your launch profile has to set it: `0037` and `0038` |
 
-`/xirisvr recenter` (or `/xiris recenter`, or the tab's Recentre button) moves the view to where you are, `/xirisvr restart`
+`/xirisvr recenter` (or `/xiris recenter`, or the page's Recenter View button) moves the view to where you are, `/xirisvr restart`
 restarts the headset program and `/xirisvr save` saves.
 
-The same tab has the headset's upscaling mode (DLSS's or FSR's, as the Upscaling tab's Upscaler picks), its lens edge and
-spacewarp. In the headset, the rows of the other tabs that do not apply there (flat's upscaling mode, vertical sync, frame
-generation) are greyed, with the reason on their line.
+The same page has the headset's upscaling mode (DLSS's or FSR's, as the Image Quality page's Upscaler picks), its lens edge
+optimization and Spacewarp. In the headset, the other pages leave out what does not apply there (flat's upscaling mode,
+V-Sync, Frame Generation).
 
 ## The headset program
 
