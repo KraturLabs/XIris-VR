@@ -1,5 +1,20 @@
 # Changes
 
+## 1.0.10
+
+- **XIris 1.0.18 included** (was 1.0.17): see XIris's `CHANGELOG.md` for 1.0.18. Among it:
+  - A new settings panel: pages down the left side, a search box and a Home page for the settings you use most. The
+    headset's settings are on its **VR** page (`/xiris vr`). Your saved settings carry over.
+  - Dawn and dusk fade by the sun's own height, and light shafts glow toward the sun. Spell lights take the colour you
+    see.
+  - Enhanced Water Rendering (a trial, off at first) reflects in more places and at its right height, with the sun and
+    moon in it.
+  - Expanded Texture Memory (on at first): 320 MB for the game's textures and models instead of 192.
+  - Fast camera turns no longer freeze the game, and the first use of FSR or a lighting mode no longer stops XIris's
+    lighting and upscaling.
+- In the headset, the panel's pages leave out the settings that do nothing there.
+- The headset program has not changed.
+
 ## 1.0.9
 
 - **XIris 1.0.17 included** (was 1.0.16): see XIris's `CHANGELOG.md` for 1.0.17. Among it: Ray Tracing with
